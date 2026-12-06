@@ -1,4 +1,6 @@
-using System.Collections;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using BZtoSNLoader;
 using FMOD;
@@ -16,32 +18,55 @@ internal static class BzCreaturesAudio
     private const string CreaturesBus = "bus:/master/SFX_for_pause/PDA_pause/all/SFX/creatures";
 
     private static readonly MODE Mode = MODE.OPENMEMORY | MODE._3D | MODE._3D_LINEARSQUAREROLLOFF | MODE.CREATESAMPLE;
+
+    private static readonly Dictionary<string, float> MaxDistances = new(StringComparer.OrdinalIgnoreCase);
     
-    public static IEnumerator RegisterAudio()
+    public static void RegisterAudio()
     {
         var requestedSounds = BzSoundRequestLocator.GetAllRequestedBelowZeroSounds();
-        foreach (var requested in requestedSounds)
+        
+        foreach (var request in requestedSounds)
         {
-            yield return RegisterSound(requested);
+            BZAudioLoader.FMODRaw[] rawSoundNames = new BZAudioLoader.FMODRaw[request.BzSounds.Length];
+            for (int i = 0; i < request.BzSounds.Length; i++)
+            {
+                rawSoundNames[i] = new BZAudioLoader.FMODRaw(request.BzSounds[i]);
+            }
+            
+            BZAudioLoader.RequestWaitScreenLoadAudio(rawSoundNames, results =>
+            {
+                RegisterSound(request, results.Select(r => r.data).ToArray());
+            });
         }
     }
-
+    
     public static FMODAsset GetBzCreatureFmodAsset(string pathWithoutPrefix)
     {
         return AudioUtils.GetFmodAsset(PathPrefix + pathWithoutPrefix);
     }
 
-    private static IEnumerator RegisterSound(SoundRequest request)
+    public static bool TryGetMaxDistanceForSound(string fullSoundPath, out float duration)
     {
+        return MaxDistances.TryGetValue(fullSoundPath, out duration);
+    }
+    
+    private static void RegisterSound(SoundRequest request, byte[][] soundData)
+    {
+        Plugin.Logger.LogInfo($"Registering sound event {request.EventName} with {soundData.Length} sounds");
+        
         string eventName = PathPrefix + request.EventName;
 
         var soundFiles = request.BzSounds;
+        if (soundData.Length != soundFiles.Length)
+        {
+            throw new ArgumentException("Number of sounds received does not match number of sounds specified in Sound Request");
+        }
+        
+        MaxDistances.Add(request.EventName, request.MaxDistance);
 
         if (soundFiles.Length == 1)
         {
-            TaskResult<byte[]> requestResult = new();
-            yield return BZAudioLoader.LoadRawAudioAsync(new BZAudioLoader.FMODRaw(soundFiles[0]), requestResult);
-            byte[] result = requestResult.Get();
+            byte[] result = soundData[0];
             CREATESOUNDEXINFO exinfo = new() {
                 cbsize = Marshal.SizeOf<CREATESOUNDEXINFO>(),
                 length = (uint)result.Length,
@@ -58,9 +83,7 @@ internal static class BzCreaturesAudio
 
             for (int i = 0; i < soundFiles.Length; i++)
             {
-                TaskResult<byte[]> requestResult = new();
-                yield return BZAudioLoader.LoadRawAudioAsync(new BZAudioLoader.FMODRaw(soundFiles[i]), requestResult);
-                byte[] result = requestResult.Get();
+                byte[] result = soundData[i];
                 CREATESOUNDEXINFO exinfo = new() {
                     cbsize = Marshal.SizeOf<CREATESOUNDEXINFO>(),
                     length = (uint)result.Length,

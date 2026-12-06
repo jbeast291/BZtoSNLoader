@@ -17,6 +17,7 @@ public class BzCreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
     [SerializeField] internal int maxCallVariant;
     [SerializeField] internal bool callVariantMatchesSoundIndex;
     [SerializeField] internal Transform emitterTransform;
+    [SerializeField] private float maxPlayDistanceSqr;
     
     private float _timePlayNext;
 
@@ -38,6 +39,17 @@ public class BzCreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
         
         roar.emitterTransform = creaturePrefab.transform;
 
+        if (BzCreaturesAudio.TryGetMaxDistanceForSound(roarSounds[0], out float distance))
+        {
+            float actualMaxDistance = distance * 0.8f;
+            roar.maxPlayDistanceSqr = actualMaxDistance * actualMaxDistance;
+        }
+        else
+        {
+            Plugin.Logger.LogWarning($"Could not determine max distance to play sound {roarSounds[0]}. Using MaxValue.");
+            roar.maxPlayDistanceSqr = float.MaxValue;
+        }
+        
         return roar;
     }
 
@@ -54,6 +66,12 @@ public class BzCreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
         }
 
         _timePlayNext = Time.time + Random.Range(minDelay, maxDelay);
+        
+        Play();
+    }
+
+    private void Play()
+    {
         int soundIndex = Random.Range(0, sounds.Length);
         if (callVariantMatchesSoundIndex)
         {
@@ -66,7 +84,12 @@ public class BzCreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
         if (animator) animator.SetTrigger(roarTriggerParam);
         var roarSound = sounds[soundIndex];
         emitter.SetAsset(roarSound);
-        emitter.Play();
+
+        if (Vector3.SqrMagnitude(MainCamera.camera.transform.position - emitter.transform.position) <
+            maxPlayDistanceSqr)
+        {
+            emitter.Play();
+        }
     }
 
     public string GetProfileTag()

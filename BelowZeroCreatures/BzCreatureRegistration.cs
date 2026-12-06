@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using BelowZeroCreatures.BzCreatureAudio;
 using BelowZeroCreatures.CreatureModifiers.System;
 using BelowZeroCreatures.StructureLoading;
 using BZtoSNLoader;
@@ -110,8 +109,6 @@ public static class BzCreatureRegistration
         
         // Load audio
         task.Status = "Audio";
-
-        yield return BzCreaturesAudio.RegisterAudio();
     }
 
     private static void LoadComponentExportData()

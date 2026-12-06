@@ -9,6 +9,7 @@ public class BzSwimSound : MonoBehaviour, IScheduledUpdateBehaviour
     [SerializeField] private FMODAsset[] sounds;
     [SerializeField] private float minDelay;
     [SerializeField] private float maxDelay;
+    [SerializeField] private float maxPlayDistanceSqr;
     
     private float _timePlayNext;
 
@@ -23,6 +24,17 @@ public class BzSwimSound : MonoBehaviour, IScheduledUpdateBehaviour
 
         swim.minDelay = delay;
         swim.maxDelay = delay + 0.5f;
+
+        if (BzCreaturesAudio.TryGetMaxDistanceForSound(swimSounds[0], out float distance))
+        {
+            float actualMaxDistance = distance * 0.8f;
+            swim.maxPlayDistanceSqr = actualMaxDistance * actualMaxDistance;
+        }
+        else
+        {
+            Plugin.Logger.LogWarning($"Could not determine max distance to play sound {swimSounds[0]}. Using MaxValue.");
+            swim.maxPlayDistanceSqr = float.MaxValue;
+        }
     }
 
     private void Start()
@@ -36,10 +48,14 @@ public class BzSwimSound : MonoBehaviour, IScheduledUpdateBehaviour
         {
             return;
         }
-
+    
         _timePlayNext = Time.time + Random.Range(minDelay, maxDelay);
-        var sound = sounds[Random.Range(0, sounds.Length)];
-        FMODUWE.PlayOneShot(sound, transform.position);
+
+        if (Vector3.SqrMagnitude(MainCamera.camera.transform.position - transform.position) < maxPlayDistanceSqr)
+        {
+            var sound = sounds[Random.Range(0, sounds.Length)];
+            FMODUWE.PlayOneShot(sound, transform.position);
+        }
     }
 
     public string GetProfileTag()

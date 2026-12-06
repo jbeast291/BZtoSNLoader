@@ -1,6 +1,8 @@
 ﻿using System.Reflection;
+using BelowZeroCreatures.BzCreatureAudio;
 using BepInEx;
 using BepInEx.Logging;
+using BZtoSNLoader;
 using ComponentPortFramework;
 using HarmonyLib;
 using Nautilus.Handlers;
@@ -36,6 +38,8 @@ public class Plugin : BaseUnityPlugin
 
         WaitScreenHandler.RegisterEarlyAsyncLoadTask("Below Zero Creatures", BzCreatureRegistration.LoadMod,
             "Registering Below Zero creatures");
+
+        BzCreaturesAudio.RegisterAudio();
 
         // register harmony patches, if there are any
         Harmony.CreateAndPatchAll(Assembly, $"{PluginInfo.PLUGIN_GUID}");

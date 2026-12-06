@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace BelowZeroCreatures.CreatureModifiers;
 
-[RequestBzSounds(120, Call1, Call2, Call3, Call4, Call5)]
+[RequestBzSounds(5, 120, Call1, Call2, Call3, Call4, Call5)]
 public class GlowWhaleModifier : BzCreatureModifier
 {
     private const string Call1 = "sfx_creature_glowwhale_call_01";
@@ -18,8 +18,9 @@ public class GlowWhaleModifier : BzCreatureModifier
     
     protected override void ModifyPrefab(GameObject prefab)
     {
-        BzCreatureVoice.ApplyToCreature(prefab, "call", 13, 22,
+        BzCreatureVoice.StartApplyingToCreature(prefab, "call", 13, 22,
             Call1, Call2, Call3, Call4, Call5)
-            .WithCallAnimationMatchingSoundIndex();
+            .WithCallAnimationMatchingSoundIndex()
+            .CompleteAndApply();
     }
 }
