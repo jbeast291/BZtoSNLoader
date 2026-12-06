@@ -27,6 +27,7 @@ internal sealed class Plugin : BaseUnityPlugin
         Harmony.CreateAndPatchAll(Assembly, MyPluginInfo.PLUGIN_GUID);
         ConsoleCommandsHandler.RegisterConsoleCommands(typeof(AudioCommands));
         ConsoleCommandsHandler.RegisterConsoleCommands(typeof(AssetCommands));
+        BZAudioLoader.Register();
         Logger.LogInfo("Finished Loading!");
     }
 
