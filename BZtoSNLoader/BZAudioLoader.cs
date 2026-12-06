@@ -30,7 +30,7 @@ public static class BZAudioLoader
     // flow: request -> enqueued -> wait screen -> sort by bank -> fill results -> process callbacks
     private static bool allowNewWaitScreenAudioRequests = true;
     private static readonly Dictionary<FMODRaw, List<RawNameResult>> queuedRequests = new();
-    
+
     /// <summary>
     /// The result of a FMODRaw load request. Can be used to register the audio file with nautilus. 
     /// </summary>
@@ -40,7 +40,9 @@ public static class BZAudioLoader
     /// <remarks>Modification of the <paramref name="data"/> is strictly forbidden.
     /// It is left as a writeable array to make registration easier with FMOD, but the reference
     /// is shared between callbacks and modifying it will break other mods</remarks>
-    public record struct RawNameResult(FMODRaw raw, byte[] data);
+    public record RawNameResult(FMODRaw raw, byte[] data) {
+        public byte[] data { get; internal set; } = data;
+    }
  
     private static readonly List<CallbackGroup> callbackGroups = new();
     private record CallbackGroup(RawNameResult[] results, FMODRawNameCallback onLoaded);
@@ -119,7 +121,7 @@ public static class BZAudioLoader
         => BZGameData.fmodFileLocatorData.fileNameToLocation[raw.name];
 
     internal static void Register() 
-        => WaitScreenHandler.RegisterLateAsyncLoadTask(MyPluginInfo.PLUGIN_NAME, ProcessAllAudioRequests);
+        => WaitScreenHandler.RegisterAsyncLoadTask(MyPluginInfo.PLUGIN_NAME, ProcessAllAudioRequests);
 
     private record RawLocator(FMODRaw Raw, FMODAudioLocator locator);
     private static IEnumerator ProcessAllAudioRequests(WaitScreenHandler.WaitScreenTask task)
@@ -153,7 +155,6 @@ public static class BZAudioLoader
 
             FmodSoundBank soundBank = reader.SoundBankData[0];
             yield return ProcessBankAudioRequests(soundBank, requestsWithinBank);
-            soundBank = null; // explicit GC stuff
         }
 
         ProcessCallback: foreach (CallbackGroup callback in callbackGroups)
@@ -197,7 +198,7 @@ public static class BZAudioLoader
             });
             yield return AsyncUtils.WaitUntilTaskComplete(rawFileProcess);
 
-            queuedRequests[request.Raw].ForEach((result) => result.data = data);
+            queuedRequests[request.Raw].ForEach(result => result.data = data);
         }
     }
 }
