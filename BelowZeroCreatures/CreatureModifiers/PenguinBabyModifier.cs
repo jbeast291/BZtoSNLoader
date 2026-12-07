@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BelowZeroCreatures.CreatureModifiers;
 
 [RequestBzSounds(FlinchEvent, 1, 14, Flinch1, Flinch2, Flinch3, Flinch4)]
-[RequestBzSounds(1, 14, Shudder1, Shudder2, Shudder3)]
+[RequestBzSounds(1, 10, Shudder1, Shudder2, Shudder3, Call1, Call2)]
 public class PenguinBabyModifier : BzCreatureModifier
 {
     public override string[] ClassIds => new[] { "PenguinBaby" };
@@ -21,6 +21,8 @@ public class PenguinBabyModifier : BzCreatureModifier
     private const string Shudder1 = "sfx_creature_babypenguin_shudder_01";
     private const string Shudder2 = "sfx_creature_babypenguin_shudder_02";
     private const string Shudder3 = "sfx_creature_babypenguin_shudder_03";
+    private const string Call1 = "sfx_creature_babypenguin_call_01";
+    private const string Call2 = "sfx_creature_babypenguin_call_02";
 
     protected override void ModifyPrefab(GameObject prefab)
     {
@@ -30,9 +32,8 @@ public class PenguinBabyModifier : BzCreatureModifier
         
         prefab.AddComponent<SoundOnDamage>().sound = BzCreaturesAudio.GetBzCreatureFmodAsset(FlinchEvent);
         
-        BzCreatureVoice.StartApplyingToCreature(prefab, null, 11, 14,
-                Shudder1, Shudder2, Shudder3)
+        BzCreatureVoice.StartApplyingToCreature(prefab, null, 16, 19,
+                Shudder1, Shudder2, Shudder3, Call1, Call2)
             .CompleteAndApply();
-
     }
 }
