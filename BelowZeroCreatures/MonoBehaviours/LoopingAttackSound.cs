@@ -9,7 +9,6 @@ public class LoopingAttackSound : MonoBehaviour, IScheduledUpdateBehaviour
     [SerializeField] private Animator animator;
     [SerializeField] private FMODAsset sound;
     [SerializeField] private float delay;
-    [SerializeField] private float maxPlayDistanceSqr;
     [SerializeField] private Transform transformToPlayOn;
     [SerializeField] private FMOD_CustomLoopingEmitter emitter;
 
@@ -24,17 +23,6 @@ public class LoopingAttackSound : MonoBehaviour, IScheduledUpdateBehaviour
         component.sound = BzCreaturesAudio.GetBzCreatureFmodAsset(eventName);
 
         component.delay = delay;
-
-        if (BzCreaturesAudio.TryGetMaxDistanceForSound(eventName, out float distance))
-        {
-            float actualMaxDistance = distance * 0.8f;
-            component.maxPlayDistanceSqr = actualMaxDistance * actualMaxDistance;
-        }
-        else
-        {
-            Plugin.Logger.LogWarning($"Could not determine max distance to play sound {eventName}. Using MaxValue.");
-            component.maxPlayDistanceSqr = float.MaxValue;
-        }
 
         component.transformToPlayOn = transformToPlayOn;
 
@@ -69,15 +57,12 @@ public class LoopingAttackSound : MonoBehaviour, IScheduledUpdateBehaviour
             return;
         }
 
-        if (Vector3.SqrMagnitude(MainCamera.camera.transform.position - transform.position) < maxPlayDistanceSqr)
+        if (!_wasAttacking)
         {
-            if (!_wasAttacking)
-            {
-                emitter.Play();
-            }
-            
-            FMODUWE.PlayOneShot(sound, transformToPlayOn.position);
+            emitter.Play();
         }
+            
+        FMODUWE.PlayOneShot(sound, transformToPlayOn.position);
     }
 
     public string GetProfileTag()
