@@ -4,9 +4,11 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
+using BepInEx.Logging;
 using Fmod5Sharp.ChunkData;
 using Fmod5Sharp.FmodTypes;
 using Fmod5Sharp.Util;
+using HarmonyLib;
 using OggVorbisEncoder;
 
 namespace Fmod5Sharp.CodecRebuilders
@@ -135,7 +137,7 @@ namespace Fmod5Sharp.CodecRebuilders
             using var inputStream = new MemoryStream(sampleBytes);
             using var inputReader = new BinaryReader(inputStream);
 
-            ReadSamplePackets(inputReader, out var packetLength, out var packets);
+            ReadSamplePackets(inputReader, out List<int> packetLength, out List<byte[]> packets);
 
             var packetNum = 1;
             var granulePos = 0;
@@ -166,12 +168,18 @@ namespace Fmod5Sharp.CodecRebuilders
                 oggStream.FlushAndCopyTo(outputStream, isLast);
             }
         }
-
+        
         private static void ReadSamplePackets(BinaryReader inputReader, out List<int> packetLengths, out List<byte[]> packets)
-        {
+        { 
             packetLengths = new();
             packets = new();
 
+            for (int i = 0; i < 4; i++)
+            {
+                packetLengths.Add(1);
+                packets.Add([14]);
+            }
+            
             while (inputReader.BaseStream.Position + sizeof(ushort) < inputReader.BaseStream.Length)
             {
                 var packetSize = inputReader.ReadUInt16();

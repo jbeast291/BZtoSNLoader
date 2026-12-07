@@ -85,11 +85,7 @@ public class BzCreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
         var roarSound = sounds[soundIndex];
         emitter.SetAsset(roarSound);
 
-        if (Vector3.SqrMagnitude(MainCamera.camera.transform.position - emitter.transform.position) <
-            maxPlayDistanceSqr)
-        {
-            emitter.Play();
-        }
+        emitter.Play();
     }
 
     public string GetProfileTag()
