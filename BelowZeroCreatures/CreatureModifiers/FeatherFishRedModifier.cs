@@ -1,12 +1,17 @@
+using BelowZeroCreatures.BzCreatureAudio;
 using BelowZeroCreatures.CreatureModifiers.System;
 using UnityEngine;
 
 namespace BelowZeroCreatures.CreatureModifiers;
 
+[RequestBzSounds(FlinchEvent, 1, 8, Flinch1)]
 public class FeatherFishRedModifier : BzCreatureModifier
 {
     public override string[] ClassIds => new[] { "FeatherFishRed" };
     protected override string HoldAnimationParam => "boomerang";
+    
+    private const string FlinchEvent = "featherfish_red_flinches";
+    private const string Flinch1 = "sfx_creature_featherfish_flinch_01";
 
     protected override void ModifyPrefab(GameObject prefab)
     {
@@ -21,5 +26,7 @@ public class FeatherFishRedModifier : BzCreatureModifier
             material.SetFloat("_Shininess", 7);
             material.SetFloat("_Fresnel", 0.3f);
         }
+        
+        prefab.AddComponent<SoundOnDamage>().sound = BzCreaturesAudio.GetBzCreatureFmodAsset(FlinchEvent);
     }
 }
