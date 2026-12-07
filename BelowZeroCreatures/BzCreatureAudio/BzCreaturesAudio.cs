@@ -19,8 +19,6 @@ internal static class BzCreaturesAudio
     private const string CreaturesBus = "bus:/master/SFX_for_pause/PDA_pause/all/SFX/creatures";
 
     private static readonly MODE Mode = MODE.OPENMEMORY | MODE._3D | MODE._3D_LINEARSQUAREROLLOFF | MODE.CREATESAMPLE;
-
-    private static readonly Dictionary<string, float> MaxDistances = new(StringComparer.OrdinalIgnoreCase);
     
     public static void RegisterAudio()
     {
@@ -45,11 +43,6 @@ internal static class BzCreaturesAudio
     {
         return AudioUtils.GetFmodAsset(PathPrefix + pathWithoutPrefix);
     }
-
-    public static bool TryGetMaxDistanceForSound(string fullSoundPath, out float duration)
-    {
-        return MaxDistances.TryGetValue(fullSoundPath, out duration);
-    }
     
     private static void RegisterSound(SoundRequest request, ReadOnlyMemory<byte>[] soundData)
     {
@@ -63,8 +56,6 @@ internal static class BzCreaturesAudio
             throw new ArgumentException("Number of sounds received does not match number of sounds specified in Sound Request");
         }
         
-        MaxDistances.Add(request.EventName, request.MaxDistance);
-
         if (soundFiles.Length == 1)
         {
             ReadOnlyMemory<byte> result = soundData[0];
