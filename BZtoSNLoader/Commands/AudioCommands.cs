@@ -60,8 +60,8 @@ internal static class AudioCommands
             yield return PlayAudioAsync(fileName);
         }
     }
-    
-    internal static IEnumerator LoadRawAudioAsync(BZAudioLoader.FMODRaw raw, IOut<byte[]> result) 
+
+    private static IEnumerator LoadRawAudioAsync(BZAudioLoader.FMODRaw raw, IOut<byte[]> result) 
     {
         BZGameData.ThrowIfNotFound();
 

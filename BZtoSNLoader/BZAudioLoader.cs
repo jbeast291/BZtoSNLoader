@@ -12,6 +12,7 @@ using Nautilus.Utility;
 using Newtonsoft.Json;
 using UnityEngine.AddressableAssets;
 using UnityEngine.Bindings;
+using UnityEngine.InputSystem.Utilities;
 using Task = System.Threading.Tasks.Task;
 
 namespace BZtoSNLoader;
@@ -40,8 +41,8 @@ public static class BZAudioLoader
     /// <remarks>Modification of the <paramref name="data"/> is strictly forbidden.
     /// It is left as a writeable array to make registration easier with FMOD, but the reference
     /// is shared between callbacks and modifying it will break other mods</remarks>
-    public record RawNameResult(FMODRaw raw, byte[] data) {
-        public byte[] data { get; internal set; } = data;
+    public record RawNameResult(FMODRaw raw, ReadOnlyMemory<byte> data) {
+        public ReadOnlyMemory<byte> data { get; internal set; } = data;
     }
  
     private static readonly List<CallbackGroup> callbackGroups = new();
@@ -162,7 +163,7 @@ public static class BZAudioLoader
             if (callback == null) continue;
             foreach (RawNameResult result in callback.results)
             {
-                if (result.data != null) continue;
+                if (!result.data.IsEmpty) continue;
                 Plugin.Logger.LogError($"Failed to load data for {result.raw.name}." +
                                        $" Skipping callbacks...");
                 continue ProcessCallback;

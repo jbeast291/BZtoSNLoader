@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using BZtoSNLoader;
+using BZtoSNLoader.Extensions;
 using FMOD;
 using FMODUnity;
 using Nautilus.FMod;
@@ -50,7 +51,7 @@ internal static class BzCreaturesAudio
         return MaxDistances.TryGetValue(fullSoundPath, out duration);
     }
     
-    private static void RegisterSound(SoundRequest request, byte[][] soundData)
+    private static void RegisterSound(SoundRequest request, ReadOnlyMemory<byte>[] soundData)
     {
         Plugin.Logger.LogInfo($"Registering sound event {request.EventName} with {soundData.Length} sounds");
         
@@ -66,15 +67,14 @@ internal static class BzCreaturesAudio
 
         if (soundFiles.Length == 1)
         {
-            byte[] result = soundData[0];
+            ReadOnlyMemory<byte> result = soundData[0];
             CREATESOUNDEXINFO exinfo = new() {
                 cbsize = Marshal.SizeOf<CREATESOUNDEXINFO>(),
                 length = (uint)result.Length,
             };
-
             RuntimeManager.CoreSystem.createSound(result, Mode, ref exinfo, out Sound sound);
             sound.set3DMinMaxDistance(request.MinDistance, request.MaxDistance);
-        
+
             CustomSoundHandler.RegisterCustomSound(eventName, sound, CreaturesBus);
         }
         else
@@ -83,12 +83,11 @@ internal static class BzCreaturesAudio
 
             for (int i = 0; i < soundFiles.Length; i++)
             {
-                byte[] result = soundData[i];
+                ReadOnlyMemory<byte> result = soundData[i];
                 CREATESOUNDEXINFO exinfo = new() {
                     cbsize = Marshal.SizeOf<CREATESOUNDEXINFO>(),
                     length = (uint)result.Length,
                 };
-
                 RuntimeManager.CoreSystem.createSound(result, Mode, ref exinfo, out Sound sound);
                 sound.set3DMinMaxDistance(request.MinDistance, request.MaxDistance);
                 allSounds[i] = sound;
