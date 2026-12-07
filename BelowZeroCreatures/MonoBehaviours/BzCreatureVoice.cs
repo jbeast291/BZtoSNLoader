@@ -34,7 +34,8 @@ public class BzCreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
         roar.minDelay = minDelay;
         roar.maxDelay = maxDelay;
         
-        roar.roarTriggerParam = Animator.StringToHash(triggerName);
+        if (!string.IsNullOrEmpty(triggerName))
+            roar.roarTriggerParam = Animator.StringToHash(triggerName);
         
         roar.emitterTransform = creaturePrefab.transform;
         
@@ -69,7 +70,7 @@ public class BzCreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
         {
             animator.SetInteger(CallVariantParam, Random.Range(minCallVariant, maxCallVariant + 1));
         }
-        if (animator) animator.SetTrigger(roarTriggerParam);
+        if (animator && roarTriggerParam != 0) animator.SetTrigger(roarTriggerParam);
         var roarSound = sounds[soundIndex];
         emitter.SetAsset(roarSound);
 
