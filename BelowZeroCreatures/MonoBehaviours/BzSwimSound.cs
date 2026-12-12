@@ -7,6 +7,7 @@ namespace BelowZeroCreatures.MonoBehaviours;
 public class BzSwimSound : MonoBehaviour, IScheduledUpdateBehaviour
 {
     [SerializeField] private FMODAsset[] sounds;
+    [SerializeField] private LiveMixin liveMixin;
     [SerializeField] private float minDelay;
     [SerializeField] private float maxDelay;
 
@@ -23,6 +24,8 @@ public class BzSwimSound : MonoBehaviour, IScheduledUpdateBehaviour
 
         swim.minDelay = delay;
         swim.maxDelay = delay + 0.5f;
+
+        swim.liveMixin = creaturePrefab.GetComponent<LiveMixin>();
     }
 
     private void Start()
@@ -34,6 +37,12 @@ public class BzSwimSound : MonoBehaviour, IScheduledUpdateBehaviour
     {
         if (Time.time < _timePlayNext)
         {
+            return;
+        }
+
+        if (liveMixin != null && !liveMixin.IsAlive())
+        {
+            enabled = false;
             return;
         }
 

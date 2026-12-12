@@ -10,6 +10,7 @@ public class BzCreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
     [SerializeField] private int roarTriggerParam;
     [SerializeField] internal FMOD_CustomEmitter emitter;
     [SerializeField] private Animator animator;
+    [SerializeField] private LiveMixin liveMixin;
     [SerializeField] private FMODAsset[] sounds;
     [SerializeField] private float minDelay;
     [SerializeField] private float maxDelay;
@@ -39,6 +40,8 @@ public class BzCreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
         
         roar.emitterTransform = creaturePrefab.transform;
         
+        roar.liveMixin = creaturePrefab.GetComponent<LiveMixin>();
+        
         return roar;
     }
 
@@ -61,6 +64,12 @@ public class BzCreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
 
     private void Play()
     {
+        if (liveMixin != null && !liveMixin.IsAlive())
+        {
+            enabled = false;
+            return;
+        }
+        
         int soundIndex = Random.Range(0, sounds.Length);
         if (callVariantMatchesSoundIndex)
         {
