@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using HarmonyLib;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -47,14 +48,7 @@ public static class BZAssetLoader
         yield return LoadAssetWithDependencies(asset, bundleRequest);
 
         AssetBundle bundle = bundleRequest.Get();
-        if (bundle == null)
-        {
-            result.Set(null);
-            Plugin.Logger.LogError($"{asset} already loaded externally! " +
-                                   $"The base game has this asset already loaded, " +
-                                   $"there is no reason to pull it from BZ!");
-            yield break;
-        }
+
         int index = -1;
         string assetName = Path.GetFileName(asset.Path);
         string[] allAssetsInBundle = bundle.GetAllAssetNames();
@@ -69,6 +63,38 @@ public static class BZAssetLoader
         if (index == -1)
         {
             throw new Exception($"Asset: {assetName} not present within requested asset bundle for {asset}");
+        }
+
+        result.Set((T)bundle.LoadAsset(allAssetsInBundle[index]));
+    }
+
+    public readonly record struct AlternateAssetName(string Path);
+
+    public static IEnumerator LoadAssetAsync<T>(AssetKey asset, AlternateAssetName assetName, IOut<T> result) where T : UnityEngine.Object
+    {
+        BZGameData.ThrowIfNotFound();
+
+        TaskResult<AssetBundle> bundleRequest = new();
+
+        yield return LoadAssetWithDependencies(asset, bundleRequest);
+
+        AssetBundle bundle = bundleRequest.Get();
+
+        int index = -1;
+        string typedAssetName = $"{typeof(T).Name}-{assetName.Path}";
+        string[] allAssetsInBundle = bundle.GetAllAssetNames();
+        Plugin.Logger.LogError($"in bundle: {allAssetsInBundle.Join()}");
+        for (int i = 0; i < allAssetsInBundle.Length; i++)
+        {
+            if (Path.GetFileName(allAssetsInBundle[i]) != typedAssetName) continue;
+
+            index = i;
+            break;
+        }
+
+        if (index == -1)
+        {
+            throw new Exception($"Asset: {typedAssetName} not present within requested asset bundle for {asset}");
         }
 
         result.Set((T)bundle.LoadAsset(allAssetsInBundle[index]));

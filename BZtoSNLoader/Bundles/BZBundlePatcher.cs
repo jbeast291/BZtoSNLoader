@@ -32,7 +32,8 @@ internal static class BZBundlePatcher
 {
     private static readonly AssetsManager manager = new();
     private static readonly Dictionary<string, string> oldToNewCabId = new();
-    
+
+    private static readonly Hash128 zeroHash = new(new byte[16]);
     static BZBundlePatcher()
     {
         // data on how to decode unity classes
@@ -148,12 +149,66 @@ internal static class BZBundlePatcher
             m_AssetBundleName.AsString = newBundleName;
             AssetTypeValueField m_Name = rootField["m_Name"];
             m_Name.AsString = newBundleName;
-
+            MakeWhitelistedTypesLoadable(afileInst, rootField);
             UpdateM_DependenciesField(rootField);
             goInfo.SetNewData(rootField);
         }
     }
     
+    private static void MakeWhitelistedTypesLoadable(AssetsFileInstance afileInst, AssetTypeValueField rootField)
+    {
+        AssetTypeValueField containerArray = rootField["m_Container.Array"];
+
+        HashSet<long> existingPathIds = new();
+        HashSet<string> existingKeys = new();
+        foreach (AssetTypeValueField field in containerArray.Children)
+        {
+            existingPathIds.Add(field["second.asset.m_PathID"].AsLong);
+            existingKeys.Add(field["first"].AsString);
+        }
+
+        AssetTypeTemplateField entryTemplate;
+        if (containerArray.Children.Count == 0) {
+            entryTemplate = containerArray.TemplateField.Children[0];
+        } else {
+            entryTemplate = containerArray.Children[0].TemplateField;
+        }
+
+        foreach (AssetFileInfo info in afileInst.file.AssetInfos)
+        {
+            if (existingPathIds.Contains(info.PathId)) continue;
+            // This is not an exhaustive list, but it seems reasonable to make these accessible directly
+            if ((AssetClassID) info.TypeId is not (
+                AssetClassID.Texture2D or
+                AssetClassID.Material or 
+                AssetClassID.Mesh)
+            ) {
+                continue;
+            }
+
+            AssetTypeValueField pair = ValueBuilder.DefaultValueFieldFromTemplate(entryTemplate);
+            pair["first"].AsString = GetNewPatchedAssetKey(info);
+            pair["second.preloadIndex"].AsInt = 0;
+            pair["second.preloadSize"].AsInt = 0;
+            pair["second.asset.m_FileID"].AsInt = 0;
+            pair["second.asset.m_PathID"].AsLong = info.PathId;
+
+            containerArray.Children.Add(pair);
+            existingPathIds.Add(info.PathId);
+        }
+
+        string GetNewPatchedAssetKey(AssetFileInfo info)
+        {
+            AssetTypeValueField baseField = manager.GetBaseField(afileInst, info);
+            AssetTypeValueField nameField = baseField["m_Name"];
+            string key = $"{(AssetClassID)info.TypeId}-{nameField.AsString}";
+            if (!existingKeys.Add(key)) {
+                key = $"{key}_{info.PathId}";
+            }
+            return key;
+        }
+    }
+
     private static void ChangeInternalAssetPaths(AssetsFileInstance afileInst, string oldCabID, string cabID)
     {
         handleType(AssetClassID.Texture2D);
@@ -198,6 +253,4 @@ internal static class BZBundlePatcher
             external.PathName = external.PathName.Replace(oldDependencyCabID, GetNewCabId(oldDependencyCabID));
         }
     }
-
-    private static readonly Hash128 zeroHash = new(new byte[16]);
 }
