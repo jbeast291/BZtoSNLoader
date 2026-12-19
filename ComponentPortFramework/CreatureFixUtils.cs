@@ -77,5 +77,10 @@ public static class CreatureFixUtils
         {
             wpkC.data = null;
         }
+
+        if (component is NibbleMeat nibble)
+        {
+            nibble.NibbleMeatFX = null;
+        }
     }
 }
