@@ -149,7 +149,7 @@ public static class BZAudioLoader
             FModReader reader = null;
             Task bankLoad = Task.Run(() => {
                 reader = FModBankParser.FModBankParser.LoadSoundBank(
-                    new(BZGameData.GetBankFilePath(bankName))
+                    new(BZGameData.BankFilePath(bankName))
                 );
             });
             yield return AsyncUtils.WaitUntilTaskComplete(bankLoad);

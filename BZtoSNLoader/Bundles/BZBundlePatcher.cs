@@ -154,7 +154,7 @@ internal static class BZBundlePatcher
             goInfo.SetNewData(rootField);
         }
     }
-    
+
     private static void MakeWhitelistedTypesLoadable(AssetsFileInstance afileInst, AssetTypeValueField rootField)
     {
         AssetTypeValueField containerArray = rootField["m_Container.Array"];
@@ -167,12 +167,10 @@ internal static class BZBundlePatcher
             existingKeys.Add(field["first"].AsString);
         }
 
-        AssetTypeTemplateField entryTemplate;
-        if (containerArray.Children.Count == 0) {
-            entryTemplate = containerArray.TemplateField.Children[0];
-        } else {
-            entryTemplate = containerArray.Children[0].TemplateField;
-        }
+        AssetTypeTemplateField entryTemplate = 
+            containerArray.Children.Count == 0
+            ? containerArray.TemplateField.Children[0]
+            : containerArray.Children[0].TemplateField;
 
         foreach (AssetFileInfo info in afileInst.file.AssetInfos)
         {

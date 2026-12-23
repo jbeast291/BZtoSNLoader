@@ -29,6 +29,7 @@ internal sealed class Plugin : BaseUnityPlugin
         ConsoleCommandsHandler.RegisterConsoleCommands(typeof(AssetCommands));
         BZAudioLoader.Register();
         Logger.LogInfo("Finished Loading!");
+        BundleDependencyExporter.DumpDependencyData();
     }
 
     internal static void LoadAllEmbeddedDlls()

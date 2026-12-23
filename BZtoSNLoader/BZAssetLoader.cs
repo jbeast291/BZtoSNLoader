@@ -109,7 +109,7 @@ public static class BZAssetLoader
 
         for (int i = bundles.Count - 1; i > 0; i--)
         {
-            string bundlePath = BZGameData.GetPathToBelowZeroBundle(bundles[i]);
+            string bundlePath = BZGameData.PathToBelowZeroBundle(bundles[i]);
             if (!File.Exists(bundlePath)) 
             {
                 throw new($"Required Dependency at: \"{bundlePath}\" not found!");
@@ -123,7 +123,7 @@ public static class BZAssetLoader
             }
         }
 
-        string mainBundleWithAsset = BZGameData.GetPathToBelowZeroBundle(bundles[0]);
+        string mainBundleWithAsset = BZGameData.PathToBelowZeroBundle(bundles[0]);
         yield return ManagedBundleLoader.RequestBundleAndAddUser(new(mainBundleWithAsset), assetBundle);
     }
 }

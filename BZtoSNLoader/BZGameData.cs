@@ -34,12 +34,15 @@ internal static class BZGameData
         }
     }
 
-    internal static string GetPathToBelowZeroBundle(string bundleName) 
+    internal static string PathToBelowZeroBundle(string bundleName) 
         => Path.Combine(paths.AddressablesFolder, bundleName);
+    
+    internal static string PathToBelowZeroBundleFolder() 
+        => paths.AddressablesFolder;
 
-    internal static string GetLocalizationFilePath(string localizationFileName) 
+    internal static string LocalizationFilePath(string localizationFileName) 
         => Path.Combine(paths.LocalizationFolder, localizationFileName);
 
-    internal static string GetBankFilePath(string bankFileNameNoExt) 
+    internal static string BankFilePath(string bankFileNameNoExt) 
         => Path.Combine(paths.BankFolder, $"{bankFileNameNoExt}.bank");
 }

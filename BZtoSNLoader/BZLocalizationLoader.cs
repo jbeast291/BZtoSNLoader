@@ -37,13 +37,13 @@ public static class BZLocalizationLoader
             ? languageOverride
             : Language.main.GetCurrentLanguage();
 
-        string languageFilePath = BZGameData.GetLocalizationFilePath($"{currentLanguage}.json");
+        string languageFilePath = BZGameData.LocalizationFilePath($"{currentLanguage}.json");
 
         if (!File.Exists(languageFilePath))
         {
             Plugin.Logger.LogError($"Failed to find language file by name {currentLanguage}; falling back!");
             currentLanguage = "English";
-            languageFilePath = BZGameData.GetLocalizationFilePath("English.json");
+            languageFilePath = BZGameData.LocalizationFilePath("English.json");
             if (!File.Exists(languageFilePath))
             {
                 throw new FileNotFoundException($"Below Zero localization files not found (path: '{languageFilePath}').");

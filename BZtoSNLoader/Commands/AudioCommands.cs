@@ -69,7 +69,7 @@ internal static class AudioCommands
 
         System.Threading.Tasks.Task decode = System.Threading.Tasks.Task.Run(() => {
             FModReader reader = FModBankParser.FModBankParser.LoadSoundBank(
-                new(BZGameData.GetBankFilePath(locator.bankName))
+                new(BZGameData.BankFilePath(locator.bankName))
             );
 
             reader
