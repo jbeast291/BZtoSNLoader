@@ -15,17 +15,23 @@ internal static class BundleDependencyExporter
 {
     private static AssetsManager manager;
 
-    private static HashSet<string> specialAddressables = [
-        "Assets/AddressableResources/Atlases/Backgrounds.spriteatlas",
-        "Assets/AddressableResources/Atlases/Categories.spriteatlas",
-        "Assets/AddressableResources/Atlases/Default.spriteatlas",
-        "Assets/AddressableResources/Atlases/ItemActions.spriteatlas",
-        "Assets/AddressableResources/Atlases/Items.spriteatlas",
-        "Assets/AddressableResources/Atlases/Log.spriteatlas",
-        "Assets/AddressableResources/Atlases/Pings.spriteatlas",
-        "Assets/AddressableResources/Atlases/Portraits.spriteatlas",
-        "Assets/AddressableResources/Atlases/Tabs.spriteatlas"
-    ];
+    private static readonly Dictionary<string, string> specialKeyAliases = new()
+    {
+        // These need Assets/AddressableResources/ prefixed
+        ["Assets/AddressableResources/Atlases/Backgrounds.spriteatlas"] = "Assets/AddressableResources/Atlases/Backgrounds.spriteatlas",
+        ["Assets/AddressableResources/Atlases/Categories.spriteatlas"] = "Assets/AddressableResources/Atlases/Categories.spriteatlas",
+        ["Assets/AddressableResources/Atlases/Default.spriteatlas"] = "Assets/AddressableResources/Atlases/Default.spriteatlas",
+        ["Assets/AddressableResources/Atlases/ItemActions.spriteatlas"] = "Assets/AddressableResources/Atlases/ItemActions.spriteatlas",
+        ["Assets/AddressableResources/Atlases/Items.spriteatlas"] = "Assets/AddressableResources/Atlases/Items.spriteatlas",
+        ["Assets/AddressableResources/Atlases/Log.spriteatlas"] = "Assets/AddressableResources/Atlases/Log.spriteatlas",
+        ["Assets/AddressableResources/Atlases/Pings.spriteatlas"] = "Assets/AddressableResources/Atlases/Pings.spriteatlas",
+        ["Assets/AddressableResources/Atlases/Portraits.spriteatlas"] = "Assets/AddressableResources/Atlases/Portraits.spriteatlas",
+        ["Assets/AddressableResources/Atlases/Tabs.spriteatlas"] = "Assets/AddressableResources/Atlases/Tabs.spriteatlas",
+        // for some reason these are special
+        ["Assets/uGUI/uGUI.prefab"] = "uGUI.prefab",
+        ["Assets/uGUI/uGUI_BuilderMenu.prefab"] = "uGUI_BuilderMenu.prefab",
+        ["Assets/AddressableResources/Data/GameModes/GameModePresets.asset"] = "GameModes/GameModePresets.asset"
+    };
 
     internal static void DumpDependencyData()
     {
@@ -40,13 +46,14 @@ internal static class BundleDependencyExporter
         manager = null;
     }
 
+    private record struct BundleData(string CAB, string[] CABDependencies);
+    
     private static BundleDependencyFormat DumpAllAssetBundleDependencies()
     {
         BundleDependencyFormat format = new();
 
-        Dictionary<string, string> addressableToCAB = new();
+        Dictionary<string, BundleData> addressableToBundle = new();
         Dictionary<string, string> CABToBundle = new();
-        Dictionary<string, List<string>> CABToDeps = new();
 
         DirectoryInfo d = new(BZGameData.PathToBelowZeroBundleFolder());
         foreach (FileInfo bundleFileInfo in d.GetFiles("*.bundle"))
@@ -67,30 +74,28 @@ internal static class BundleDependencyExporter
                 CABToBundle.Add(CAB, bundleFileInfo.Name);
 
                 AssetsFileInstance aFileInst = manager.LoadAssetsFileFromBundle(bundleInst, CAB);
-                if (!DecodeAssetBundle(aFileInst, out List<string> CABDeps, out List<string> addressables)) {
+                if (!TryGetAssetBundleData(
+                        aFileInst,
+                        out BundleData bundleData,
+                        out List<string> addressables)
+                ) {
                     continue;
                 }
                 foreach (string addressableKey in addressables)
                 {
-                    if (addressableToCAB.TryGetValue(addressableKey, out string existingCAB))
+                    if (addressableToBundle.TryGetValue(addressableKey, out BundleData existing))
                     {
-                        if(existingCAB == CAB) continue;
-                        throw new Exception($"Already found: {addressableKey} from {CABToBundle[existingCAB]}");
+                        if(existing.CAB == CAB) continue;
+                        throw new Exception($"Already found: {addressableKey} from {CABToBundle[bundleData.CAB]}");
                     }
-                    addressableToCAB.Add(addressableKey, CAB);
+                    addressableToBundle.Add(addressableKey, bundleData);
                 }
-                for (int i = 0; i < CABDeps.Count; i++)
-                {
-                    CABDeps[i] = CABDeps[i].Replace("cab-", "CAB-");
-                }
-                CABToDeps.Add(CAB, CABDeps);
             }
         }
-
-        foreach ((string addressableKey, string CAB) in addressableToCAB)
+        foreach ((string addressableKey, BundleData bundleData) in addressableToBundle)
         {
-            List<string> bundleDeps = [CABToBundle[CAB]];
-            foreach (string cabDep in CABToDeps[CAB])
+            List<string> bundleDeps = [CABToBundle[bundleData.CAB]];
+            foreach (string cabDep in bundleData.CABDependencies)
             {
                 bundleDeps.Add(CABToBundle[cabDep]);
             }
@@ -100,35 +105,37 @@ internal static class BundleDependencyExporter
         return format;
     }
 
-    private static bool DecodeAssetBundle(AssetsFileInstance aFileInst, out List<string> CABDeps, out List<string> addressableKeys)
-    {
+    private static bool TryGetAssetBundleData(
+        AssetsFileInstance aFileInst,
+        out BundleData bundleData,
+        out List<string> addressableKeys
+    ) {
         List<AssetFileInfo> AssetBundleInfos = aFileInst.file.GetAssetsOfType(AssetClassID.AssetBundle);
         if (AssetBundleInfos.Count != 1)
         {
-            Plugin.Logger.LogError($"CAB contains {AssetBundleInfos.Count} AssetBundleInfos. Expected 1 for {aFileInst.name}");
-            CABDeps = null;
+            bundleData = default;
             addressableKeys = null;
             return false;
         }
-
         AssetTypeValueField rootField = manager.GetBaseField(aFileInst, AssetBundleInfos[0]);
 
-        AssetTypeValueField dependencies = rootField["m_Dependencies.Array"];
-        CABDeps = new();
-        for (int i = dependencies.Children.Count - 1; i >= 0; i--)
+        AssetTypeValueField dependenciesFieldArray = rootField["m_Dependencies.Array"];
+        List<string> CABDeps = new();
+        for (int i = dependenciesFieldArray.Children.Count - 1; i >= 0; i--)
         {
-            AssetTypeValueField dependencyCAB = dependencies.Children[i];
-            CABDeps.Add(dependencyCAB.AsString);
+            AssetTypeValueField dependencyCAB = dependenciesFieldArray.Children[i];
+            CABDeps.Add(dependencyCAB.AsString.Replace("cab-", "CAB-"));
         }
+        bundleData = new(aFileInst.name, [..CABDeps]);
 
         AssetTypeValueField containerArray = rootField["m_Container.Array"];
         addressableKeys = new();
         foreach (AssetTypeValueField field in containerArray.Children)
         {
             string key = field["first"].AsString;
-            if(!specialAddressables.Contains(key)) {
-                key = key.Replace("Assets/AddressableResources/", "");
-            }
+            key = specialKeyAliases.TryGetValue(key, out string alias)
+                ? alias
+                : key.Replace("Assets/AddressableResources/", "");
             addressableKeys.Add(key);
         }
 
