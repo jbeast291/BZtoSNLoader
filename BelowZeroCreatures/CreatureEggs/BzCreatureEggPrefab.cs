@@ -99,6 +99,8 @@ public sealed class BzCreatureEggPrefab
         creatureEgg.daysBeforeHatching = _data.HatchingTime;
         creatureEgg.overrideEggType = _undiscoveredTechType;
 
+        PrefabUtils.AddResourceTracker(obj, TechType.GenericEgg);
+
         obj.EnsureComponent<WaterParkItem>();
         
         MaterialUtils.ApplySNShaders(obj);
