@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using DependencyDataFormat;
+using LzmaNet;
 using Newtonsoft.Json;
 using ProtoBuf;
 
@@ -11,7 +12,7 @@ namespace BZtoSNLoader;
 
 internal static class BZGameData
 {
-    private static BundleDependencyFormat2 bundleDependencyData;
+    private static BundleDependencyFormat bundleDependencyData;
     internal static FMODFileLocatorFormat fmodFileLocatorData;
 
     private static LocatedPaths paths;
@@ -23,12 +24,8 @@ internal static class BZGameData
         BelowZeroFound = BZPathLocator.TryDetermineBZAddressables(out paths);
 
         // Load bundles dependency data
-        using Stream fileStream = Plugin.GetResourceStream("assetPathToBundleDeps.bin");
-        using GZipStream gzipStream = new(fileStream, CompressionMode.Decompress);
-        bundleDependencyData = Serializer.Deserialize<BundleDependencyFormat2>(gzipStream);
-
-        string jsonData_fmodFileLocatorData = Plugin.ReadTextResources("fmodFilePaths.json");
-        fmodFileLocatorData = JsonConvert.DeserializeObject<FMODFileLocatorFormat>(jsonData_fmodFileLocatorData);
+        bundleDependencyData = Plugin.DeserializeFromCompressedResource<BundleDependencyFormat>("assetPathToBundleDeps.xz");
+        fmodFileLocatorData = Plugin.DeserializeFromCompressedResource<FMODFileLocatorFormat>("fmodFilePaths.xz");
 
         Plugin.Logger.LogInfo("Loaded Dependency Data!");
     }
@@ -65,4 +62,6 @@ internal static class BZGameData
 
     internal static string BankFilePath(string bankFileNameNoExt) 
         => Path.Combine(paths.BankFolder, $"{bankFileNameNoExt}.bank");
+
+    internal static string BankFolder() => paths.BankFolder;
 }

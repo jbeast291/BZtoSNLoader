@@ -39,9 +39,6 @@ internal static class FModBankMerger
                 foreach (var file in variants)
                 {
                     using var reader = new BinaryReader(File.OpenRead(file));
-#if DEBUG
-                    Debug.WriteLine(file);
-#endif
                     var fmod = new FModReader(reader, baseName, encryptionKey);
 
                     merged ??= fmod;

@@ -1,10 +1,13 @@
+using System;
 using System.IO;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
+using LzmaNet;
 using Nautilus.Handlers;
+using ProtoBuf;
 
 namespace BZtoSNLoader;
 
@@ -27,6 +30,8 @@ internal sealed class Plugin : BaseUnityPlugin
         Harmony.CreateAndPatchAll(Assembly, MyPluginInfo.PLUGIN_GUID);
         ConsoleCommandsHandler.RegisterConsoleCommands(typeof(AudioCommands));
         ConsoleCommandsHandler.RegisterConsoleCommands(typeof(AssetCommands));
+        ConsoleCommandsHandler.RegisterConsoleCommands(typeof(GenerateLookupCachesCommand));
+
         BZAudioLoader.Register();
         Logger.LogInfo("Finished Loading!");
     }
@@ -45,23 +50,34 @@ internal sealed class Plugin : BaseUnityPlugin
         }
     }
 
-    internal static Stream GetResourceStream(string assetName)
-    {
-        Stream stream = Assembly.GetManifestResourceStream($"BZtoSNLoader.Resources.{assetName}");
-
-        if (stream == null) throw new FileNotFoundException($"Embedded resource '{assetName}' not found!");
-
-        return stream;
-    }
-    
-    internal static string ReadTextResources(string assetName)
+    internal static T DeserializeFromCompressedResource<T>(string assetName)
     {
         using Stream stream = Assembly.GetManifestResourceStream($"BZtoSNLoader.Resources.{assetName}");
-
         if (stream == null) throw new FileNotFoundException($"Embedded resource '{assetName}' not found!");
+        using XzDecompressStream fmodCompressedStream = new(stream);
+        return Serializer.Deserialize<T>(fmodCompressedStream);
+    }
+    
+    /// <remarks>The caller owns the stream</remarks>
+    internal static Stream DecompressFromResource(string assetName)
+    {
+        using Stream stream = Assembly.GetManifestResourceStream($"BZtoSNLoader.Resources.{assetName}");
+        if (stream == null) throw new FileNotFoundException($"Embedded resource '{assetName}' not found!");
+        using XzDecompressStream xzStream = new XzDecompressStream(stream);
+        MemoryStream bufferStream = new();
+        xzStream.CopyTo(bufferStream);
+        bufferStream.Position = 0;
+        return bufferStream;
+    }
 
-        using TextReader tr = new StreamReader(stream);
-        return tr.ReadToEnd();
+    internal static void SerializeNextToPlugin<T>(string fileName, T data)
+    {
+        using FileStream exportStream = File.Create(GetFilePathNextToPlugin(fileName));
+        using XzCompressStream xzStream = new(exportStream, new() {
+            Extreme = true,
+            Preset = 9,
+        });
+        Serializer.Serialize(xzStream, data);
     }
 
     internal static string GetFilePathNextToPlugin(string assetName) 

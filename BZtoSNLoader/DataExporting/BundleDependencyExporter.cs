@@ -1,5 +1,3 @@
-#if DEBUG
-
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,7 +7,7 @@ using AssetsTools.NET;
 using AssetsTools.NET.Extra;
 using DependencyDataFormat;
 using FModBankParser;
-using Newtonsoft.Json;
+using LzmaNet;
 using ProtoBuf;
 
 namespace BZtoSNLoader;
@@ -40,29 +38,26 @@ internal static class BundleDependencyExporter
     {
         Plugin.Logger.LogInfo("Started Dependency Data Dump");
         manager = new();
-        manager.LoadClassPackage(Plugin.Assembly.GetManifestResourceStream("BZtoSNLoader.Resources.classdata.tpk"));
+        manager.LoadClassPackage(Plugin.DecompressFromResource("classdata.tpk.xz"));
         manager.LoadClassDatabaseFromPackage("2019.4.36f1");
         Plugin.Logger.LogInfo("Reading BZ asset bundles. This may take a while");
-        BundleDependencyFormat2 data = DumpAllAssetBundleDependencies();
+        BundleDependencyFormat data = DumpAllAssetBundleData();
         manager.UnloadAll();
         manager = null;
 
         Plugin.Logger.LogInfo("Compressing and writing asset bundle data");
-        using FileStream exportStream = File.Create(
-            Plugin.GetFilePathNextToPlugin("assetPathToBundleDeps.bin")
-        );
-        using GZipStream gzipStream = new(exportStream, CompressionLevel.Optimal);
-        Serializer.Serialize(gzipStream, data);
-
+        Plugin.SerializeNextToPlugin("assetPathToBundleDeps.xz", data);
         Plugin.Logger.LogInfo("Exporting human readable key lists");
         CreateHumanReadable(data);
     }
 
-    private record struct BundleData(string CAB, string[] CABDependencies);
+    private record struct BundleData(
+        string CAB,
+        string[] CABDependencies);
 
-    private static BundleDependencyFormat2 DumpAllAssetBundleDependencies()
+    private static BundleDependencyFormat DumpAllAssetBundleData()
     {
-        BundleDependencyFormat2 format = new();
+        BundleDependencyFormat format = new();
 
         HashSet<BundleData> bundles = new();
         Dictionary<string, string> CABToBundle = new();
@@ -91,7 +86,8 @@ internal static class BundleDependencyExporter
                         out BundleData bundleData,
                         out List<string> addressables,
                         out List<string> assetKeys)
-                ) {
+                   )
+                {
                     continue;
                 }
                 bundles.Add(bundleData);
@@ -99,7 +95,7 @@ internal static class BundleDependencyExporter
                 {
                     if (format.addressableKeyToBundle.TryGetValue(addressableKey, out string bundleName))
                     {
-                        if(bundleName == bundleFileInfo.Name) continue;
+                        if (bundleName == bundleFileInfo.Name) continue;
                         throw new Exception($"Already found: {addressableKey} from {CABToBundle[bundleData.CAB]}");
                     }
                     format.addressableKeyToBundle.Add(addressableKey, bundleFileInfo.Name);
@@ -126,7 +122,8 @@ internal static class BundleDependencyExporter
         out BundleData bundleData,
         out List<string> addressableKeys,
         out List<string> assetKeys
-    ) {
+    )
+    {
         List<AssetFileInfo> AssetBundleInfos = aFileInst.file.GetAssetsOfType(AssetClassID.AssetBundle);
         if (AssetBundleInfos.Count != 1)
         {
@@ -144,7 +141,7 @@ internal static class BundleDependencyExporter
             AssetTypeValueField dependencyCAB = dependenciesFieldArray.Children[i];
             CABDeps.Add(dependencyCAB.AsString.Replace("cab-", "CAB-"));
         }
-        bundleData = new(aFileInst.name, [..CABDeps]);
+        bundleData = new(aFileInst.name, [.. CABDeps]);
 
         AssetTypeValueField containerArray = rootField["m_Container.Array"];
         addressableKeys = new();
@@ -161,27 +158,29 @@ internal static class BundleDependencyExporter
         foreach (AssetFileInfo info in aFileInst.file.AssetInfos)
         {
             // This is not an exhaustive list, but it seems reasonable to make these accessible directly
-            if ((AssetClassID) info.TypeId is not (
+            if ((AssetClassID)info.TypeId is not (
                 AssetClassID.Texture2D or
-                AssetClassID.Material or 
+                AssetClassID.Material or
                 AssetClassID.Mesh)
-            ) {
+               )
+            {
                 continue;
             }
             AssetTypeValueField baseField = manager.GetBaseField(aFileInst, info);
             AssetTypeValueField nameField = baseField["m_Name"];
             string key = $"{(AssetClassID)info.TypeId}-{nameField.AsString}";
-            if (!existingKeys.Add(key)) {
+            if (!existingKeys.Add(key))
+            {
                 existingKeys.Add($"{key}_{info.PathId}");
             }
         }
-        assetKeys = [..existingKeys];
+        assetKeys = [.. existingKeys];
         return true;
     }
 
-    private static void CreateHumanReadable(BundleDependencyFormat2 data)
+    private static void CreateHumanReadable(BundleDependencyFormat data)
     {
-        List<string> keys = [..data.addressableKeyToBundle.Keys];
+        List<string> keys = [.. data.addressableKeyToBundle.Keys];
         keys.Sort(StringComparer.Ordinal);
         StringBuilder sb = new();
         sb.AppendLine("======                  ======");
@@ -192,7 +191,7 @@ internal static class BundleDependencyExporter
             sb.AppendLine(addressableKey);
         }
         File.WriteAllText(
-            Plugin.GetFilePathNextToPlugin("BZAddressableKeys.txt"), 
+            Plugin.GetFilePathNextToPlugin("BZAddressableKeys.txt"),
             sb.ToString()
         );
 
@@ -205,9 +204,8 @@ internal static class BundleDependencyExporter
             sb.AppendLine(rawAssetKey);
         }
         File.WriteAllText(
-            Plugin.GetFilePathNextToPlugin("BZRawAssetKeys.txt"), 
+            Plugin.GetFilePathNextToPlugin("BZRawAssetKeys.txt"),
             sb.ToString()
         );
     }
 }
-#endif

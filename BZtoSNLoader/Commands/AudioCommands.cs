@@ -82,46 +82,5 @@ internal static class AudioCommands
         yield return AsyncUtils.WaitUntilTaskComplete(decode);
     }
 
-#if DEBUG
-    private static void DumpAudioPaths()
-    {
-        IEnumerable<FModReader> bankReaders = FModBankParser.FModBankParser.LoadSoundBanks(
-            new(@"C:\Program Files (x86)\Steam\steamapps\common\SubnauticaZero\SubnauticaZero_Data\StreamingAssets")
-        );
 
-        FMODFileLocatorFormat locator = new();
-
-        foreach (FModReader bankReader in bankReaders)
-        {
-            //NOTE: soundBankIndex appears to always have SoundBankData.Count = 0 for BZ.
-            for (int soundBankIndex = 0; soundBankIndex < bankReader.SoundBankData.Count; soundBankIndex++)
-            {
-                FmodSoundBank soundBank = bankReader.SoundBankData[soundBankIndex];
-                if (soundBank.Samples.Count == 0) continue;
-                for (int sampleIndex = 0; sampleIndex < soundBank.Samples.Count; sampleIndex++)
-                {
-                    var sample = soundBank.Samples[sampleIndex];
-                    var sampleName = sample.Name;
-                    if (string.IsNullOrWhiteSpace(sampleName))
-                    {
-                        sampleName = bankReader.SoundTable?.TryGetKeyByIndex(sampleIndex, out var key) == true
-                            ? $"Sample_{sampleIndex}_hash_{key:X16}"
-                            : $"Sample_{sampleIndex}";
-                    }
-
-                    if (locator.fileNameToLocation.ContainsKey(sampleName)) {
-                        Plugin.Logger.LogDebug("Skipping dump of duplicate samples between bundles...");
-                        continue;
-                    }
-
-                    locator.fileNameToLocation.Add(sampleName, new(bankReader.BankName, sampleIndex));
-                }
-            }
-        }
-
-        string dumpPath = Plugin.GetFilePathNextToPlugin("fmodFilePaths.json");
-        string jsonText = JsonConvert.SerializeObject(locator, Formatting.Indented);
-        File.WriteAllText(dumpPath, jsonText);
-    }
-#endif
 }

@@ -99,16 +99,18 @@ public static class BZAssetLoader {
             throw new InvalidKeyException(key: asset.Path);
         }
 
-        foreach (string t in dependencies) {
-            string bundlePath = BZGameData.PathToBelowZeroBundle(t);
-            if (!File.Exists(bundlePath)) {
-                throw new($"Required Dependency at: \"{bundlePath}\" not found!");
-            }
+        if (dependencies != null) {
+            foreach (string t in dependencies) {
+                string bundlePath = BZGameData.PathToBelowZeroBundle(t);
+                if (!File.Exists(bundlePath)) {
+                    throw new($"Required Dependency at: \"{bundlePath}\" not found!");
+                }
 
-            TaskResult<AssetBundle> dependencyRequest = new();
-            yield return ManagedBundleLoader.RequestBundleAndAddUser(new(bundlePath), dependencyRequest);
-            if (dependencyRequest.value == null) {
-                Plugin.Logger.LogError($"Dependency {bundlePath} returned null!");
+                TaskResult<AssetBundle> dependencyRequest = new();
+                yield return ManagedBundleLoader.RequestBundleAndAddUser(new(bundlePath), dependencyRequest);
+                if (dependencyRequest.value == null) {
+                    Plugin.Logger.LogError($"Dependency {bundlePath} returned null!");
+                }
             }
         }
 

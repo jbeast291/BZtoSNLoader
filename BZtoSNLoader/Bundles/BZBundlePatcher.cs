@@ -37,7 +37,7 @@ internal static class BZBundlePatcher
     static BZBundlePatcher()
     {
         // data on how to decode unity classes
-        manager.LoadClassPackage(Plugin.Assembly.GetManifestResourceStream("BZtoSNLoader.Resources.classdata.tpk"));
+        manager.LoadClassPackage(Plugin.DecompressFromResource("classdata.tpk.xz"));
         manager.LoadClassDatabaseFromPackage("2019.4.36f1");
     }
 
