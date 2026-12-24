@@ -1,0 +1,14 @@
+[
+    {
+        // BloodKelp_Grass
+        "biome" : 1516,
+        "count" : 1,
+        "probability" : 0.3
+    },
+    {
+        // BloodKelp_TrenchRoots
+        "biome" : 1509,
+        "count" : 1,
+        "probability" : 0.3
+    }
+]
