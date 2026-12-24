@@ -78,6 +78,7 @@ internal static class BZBundlePatcher
         using MemoryStream tempStream = new();
         using AssetsFileWriter memoryWriter = new(tempStream);
         bundleInst.file.Write(memoryWriter);
+        manager.UnloadBundleFile(bundleInst);
         byte[] patchedBundleBytes = tempStream.ToArray();
         return patchedBundleBytes;
     }

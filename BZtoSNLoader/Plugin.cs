@@ -29,10 +29,9 @@ internal sealed class Plugin : BaseUnityPlugin
         ConsoleCommandsHandler.RegisterConsoleCommands(typeof(AssetCommands));
         BZAudioLoader.Register();
         Logger.LogInfo("Finished Loading!");
-        BundleDependencyExporter.DumpDependencyData();
     }
 
-    internal static void LoadAllEmbeddedDlls()
+    private static void LoadAllEmbeddedDlls()
     {
         string[] names = Assembly.GetManifestResourceNames();
         foreach (string resourceName in names)
@@ -46,6 +45,15 @@ internal sealed class Plugin : BaseUnityPlugin
         }
     }
 
+    internal static Stream GetResourceStream(string assetName)
+    {
+        Stream stream = Assembly.GetManifestResourceStream($"BZtoSNLoader.Resources.{assetName}");
+
+        if (stream == null) throw new FileNotFoundException($"Embedded resource '{assetName}' not found!");
+
+        return stream;
+    }
+    
     internal static string ReadTextResources(string assetName)
     {
         using Stream stream = Assembly.GetManifestResourceStream($"BZtoSNLoader.Resources.{assetName}");

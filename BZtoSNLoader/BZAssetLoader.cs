@@ -12,8 +12,7 @@ namespace BZtoSNLoader;
 /// <summary>
 /// The primary API for loading Below Zero assets by their addressable paths.
 /// </summary>
-public static class BZAssetLoader
-{
+public static class BZAssetLoader {
     /// <summary>
     /// Holds a path to an Addressable asset. You can find a list of valid paths here:
     /// https://raw.githubusercontent.com/jbeast291/BZtoSNLoader/refs/heads/master/BZtoSNLoader/Resources/assetPathToBundleDeps.json
@@ -40,8 +39,7 @@ public static class BZAssetLoader
     /// yield return LoadAssetAsync(new AddressablesAssetPath("WorldEntities/Creatures/Expansion/ArcticPeeper.prefab"), result);
     /// GameObject prefab = result.Get();
     /// </code></example>
-    public static IEnumerator LoadAssetAsync<T>(AssetKey asset, IOut<T> result) where T : UnityEngine.Object
-    {
+    public static IEnumerator LoadAssetAsync<T>(AssetKey asset, IOut<T> result) where T : UnityEngine.Object {
         BZGameData.ThrowIfNotFound();
 
         TaskResult<AssetBundle> bundleRequest = new();
@@ -52,16 +50,14 @@ public static class BZAssetLoader
         int index = -1;
         string assetName = Path.GetFileName(asset.Path);
         string[] allAssetsInBundle = bundle.GetAllAssetNames();
-        for (int i = 0; i < allAssetsInBundle.Length; i++)
-        {
+        for (int i = 0; i < allAssetsInBundle.Length; i++) {
             if (Path.GetFileName(allAssetsInBundle[i]) != assetName) continue;
 
             index = i;
             break;
         }
 
-        if (index == -1)
-        {
+        if (index == -1) {
             throw new Exception($"Asset: {assetName} not present within requested asset bundle for {asset}");
         }
 
@@ -70,8 +66,7 @@ public static class BZAssetLoader
 
     public readonly record struct AlternateAssetName(string Path);
 
-    public static IEnumerator LoadAssetAsync<T>(AssetKey asset, AlternateAssetName assetName, IOut<T> result) where T : UnityEngine.Object
-    {
+    public static IEnumerator LoadAssetAsync<T>(AssetKey asset, AlternateAssetName assetName, IOut<T> result) where T : UnityEngine.Object {
         BZGameData.ThrowIfNotFound();
 
         TaskResult<AssetBundle> bundleRequest = new();
@@ -84,16 +79,14 @@ public static class BZAssetLoader
         string typedAssetName = $"{typeof(T).Name}-{assetName.Path}";
         string[] allAssetsInBundle = bundle.GetAllAssetNames();
         Plugin.Logger.LogError($"in bundle: {allAssetsInBundle.Join()}");
-        for (int i = 0; i < allAssetsInBundle.Length; i++)
-        {
+        for (int i = 0; i < allAssetsInBundle.Length; i++) {
             if (Path.GetFileName(allAssetsInBundle[i]) != typedAssetName) continue;
 
             index = i;
             break;
         }
 
-        if (index == -1)
-        {
+        if (index == -1) {
             throw new Exception($"Asset: {typedAssetName} not present within requested asset bundle for {asset}");
         }
 
@@ -102,28 +95,24 @@ public static class BZAssetLoader
 
     private static IEnumerator LoadAssetWithDependencies(AssetKey asset, IOut<AssetBundle> assetBundle)
     {
-        if (!BZGameData.bundleDependencyData.assetPathToBundleDeps.TryGetValue(asset.Path, out List<string> bundles))
-        {
-            throw new InvalidKeyException($"Invalid BZ Addressables Path: \"{asset}\"!");
+        if (!BZGameData.TryGet(asset, out string mainBundle, out List<string> dependencies)) {
+            throw new InvalidKeyException(key: asset.Path);
         }
 
-        for (int i = bundles.Count - 1; i > 0; i--)
-        {
-            string bundlePath = BZGameData.PathToBelowZeroBundle(bundles[i]);
-            if (!File.Exists(bundlePath)) 
-            {
+        foreach (string t in dependencies) {
+            string bundlePath = BZGameData.PathToBelowZeroBundle(t);
+            if (!File.Exists(bundlePath)) {
                 throw new($"Required Dependency at: \"{bundlePath}\" not found!");
             }
 
             TaskResult<AssetBundle> dependencyRequest = new();
             yield return ManagedBundleLoader.RequestBundleAndAddUser(new(bundlePath), dependencyRequest);
-            if (dependencyRequest.value == null)
-            {
+            if (dependencyRequest.value == null) {
                 Plugin.Logger.LogError($"Dependency {bundlePath} returned null!");
             }
         }
 
-        string mainBundleWithAsset = BZGameData.PathToBelowZeroBundle(bundles[0]);
+        string mainBundleWithAsset = BZGameData.PathToBelowZeroBundle(mainBundle);
         yield return ManagedBundleLoader.RequestBundleAndAddUser(new(mainBundleWithAsset), assetBundle);
     }
 }
