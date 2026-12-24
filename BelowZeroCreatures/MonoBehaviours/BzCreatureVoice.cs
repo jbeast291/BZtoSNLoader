@@ -11,6 +11,7 @@ public class BzCreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
     [SerializeField] internal FMOD_CustomEmitter emitter;
     [SerializeField] private Animator animator;
     [SerializeField] private LiveMixin liveMixin;
+    [SerializeField] private WaterParkCreature waterParkCreature;
     [SerializeField] private FMODAsset[] sounds;
     [SerializeField] private float minDelay;
     [SerializeField] private float maxDelay;
@@ -41,6 +42,7 @@ public class BzCreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
         roar.emitterTransform = creaturePrefab.transform;
         
         roar.liveMixin = creaturePrefab.GetComponent<LiveMixin>();
+        roar.waterParkCreature = creaturePrefab.GetComponent<WaterParkCreature>();
         
         return roar;
     }
@@ -67,6 +69,11 @@ public class BzCreatureVoice : MonoBehaviour, IScheduledUpdateBehaviour
         if (liveMixin != null && !liveMixin.IsAlive())
         {
             enabled = false;
+            return;
+        }
+
+        if (waterParkCreature != null && waterParkCreature.IsInsideWaterPark())
+        {
             return;
         }
         
