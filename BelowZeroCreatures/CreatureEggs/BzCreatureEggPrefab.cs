@@ -103,8 +103,6 @@ public sealed class BzCreatureEggPrefab
 
         obj.EnsureComponent<WaterParkItem>();
         
-        MaterialUtils.ApplySNShaders(obj);
-        
         result.Set(obj);
     }
 
