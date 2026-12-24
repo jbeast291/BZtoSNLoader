@@ -7,6 +7,7 @@ using DependencyDataFormat;
 using LzmaNet;
 using Newtonsoft.Json;
 using ProtoBuf;
+using UnityEngine.AddressableAssets;
 
 namespace BZtoSNLoader;
 
@@ -30,13 +31,20 @@ internal static class BZGameData
         Plugin.Logger.LogInfo("Loaded Dependency Data!");
     }
 
-    internal static bool TryGet(BZAssetLoader.AssetKey asset, out string mainBundle, out List<string> bundles) {
-        if (bundleDependencyData.addressableKeyToBundle.TryGetValue(asset.Path, out mainBundle)
-         && bundleDependencyData.bundleToDependencies.TryGetValue(mainBundle, out bundles)) {
-            return true;
+    internal static void GetBundlesFor(BZAssetLoader.AssetKey asset, out string mainBundle, out List<string> bundles) 
+        => GetDependencies(asset.Path, bundleDependencyData.addressableKeyToBundle, out mainBundle, out bundles);
+    internal static void GetBundlesFor(BZAssetLoader.RawAssetKey rawAsset, out string mainBundle, out List<string> bundles)
+        => GetDependencies(rawAsset.Key, bundleDependencyData.rawAssetKeyToBundle, out mainBundle, out bundles);
+
+    private static void GetDependencies(
+        string key, IDictionary<string, string> bundleLookup,
+        out string mainBundle, out List<string> bundles
+    ) {
+        if (!bundleLookup.TryGetValue(key, out mainBundle) ||
+            !bundleDependencyData.bundleToDependencies.TryGetValue(mainBundle, out bundles)
+        ) {
+            throw new InvalidKeyException(key: key);
         }
-        bundles = null;
-        return false;
     }
 
     internal static int AddressableKeyCount()

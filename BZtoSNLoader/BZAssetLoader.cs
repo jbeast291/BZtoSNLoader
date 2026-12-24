@@ -43,8 +43,8 @@ public static class BZAssetLoader {
         BZGameData.ThrowIfNotFound();
 
         TaskResult<AssetBundle> bundleRequest = new();
-        yield return LoadAssetWithDependencies(asset, bundleRequest);
-
+        BZGameData.GetBundlesFor(asset, out string mainBundle, out List<string> dependencies);
+        yield return LoadBundleWithDependencies(mainBundle, dependencies, bundleRequest);
         AssetBundle bundle = bundleRequest.Get();
 
         int index = -1;
@@ -64,41 +64,40 @@ public static class BZAssetLoader {
         result.Set((T)bundle.LoadAsset(allAssetsInBundle[index]));
     }
 
-    public readonly record struct AlternateAssetName(string Path);
+    public readonly record struct RawAssetKey(string Key);
 
-    public static IEnumerator LoadAssetAsync<T>(AssetKey asset, AlternateAssetName assetName, IOut<T> result) where T : UnityEngine.Object {
+    public static IEnumerator LoadRawAssetAsync<T>(RawAssetKey rawAsset, IOut<T> result) where T : UnityEngine.Object {
         BZGameData.ThrowIfNotFound();
 
         TaskResult<AssetBundle> bundleRequest = new();
-
-        yield return LoadAssetWithDependencies(asset, bundleRequest);
+        BZGameData.GetBundlesFor(rawAsset, out string mainBundle, out List<string> dependencies);
+        yield return LoadBundleWithDependencies(mainBundle, dependencies, bundleRequest);
 
         AssetBundle bundle = bundleRequest.Get();
 
         int index = -1;
-        string typedAssetName = $"{typeof(T).Name}-{assetName.Path}";
+        string[] rawAssetParts = rawAsset.Key.Split('-');
+        if (rawAssetParts[1] != typeof(T).Name) {
+            throw new Exception($"Desired type({typeof(T).Name}) does not match the given RawAsset key type ({rawAssetParts[1]})");
+        }
+        string typedAssetName = $"{rawAssetParts[1]}-{rawAssetParts[2]}";
         string[] allAssetsInBundle = bundle.GetAllAssetNames();
         Plugin.Logger.LogError($"in bundle: {allAssetsInBundle.Join()}");
         for (int i = 0; i < allAssetsInBundle.Length; i++) {
             if (Path.GetFileName(allAssetsInBundle[i]) != typedAssetName) continue;
-
             index = i;
             break;
         }
 
         if (index == -1) {
-            throw new Exception($"Asset: {typedAssetName} not present within requested asset bundle for {asset}");
+            throw new Exception($"Asset: {typedAssetName} not present within requested asset bundle for {rawAsset}");
         }
 
         result.Set((T)bundle.LoadAsset(allAssetsInBundle[index]));
     }
 
-    private static IEnumerator LoadAssetWithDependencies(AssetKey asset, IOut<AssetBundle> assetBundle)
+    private static IEnumerator LoadBundleWithDependencies(string mainBundle, IEnumerable<string> dependencies, IOut<AssetBundle> assetBundle)
     {
-        if (!BZGameData.TryGet(asset, out string mainBundle, out List<string> dependencies)) {
-            throw new InvalidKeyException(key: asset.Path);
-        }
-
         if (dependencies != null) {
             foreach (string t in dependencies) {
                 string bundlePath = BZGameData.PathToBelowZeroBundle(t);
