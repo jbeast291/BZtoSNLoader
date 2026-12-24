@@ -13,6 +13,16 @@ public class SetAnimationOverrideOnStart : MonoBehaviour
 
     private void Start()
     {
+        Do();
+    }
+
+    private void OnEnable()
+    {
+        Do();
+    }
+
+    private void Do()
+    {
         if (mode == Mode.Float)
         {
             animator.SetFloat(parameterName, floatValue);
