@@ -53,7 +53,7 @@ internal static class BzCreatureLootDistribution
             : LargeWorldEntity.CellLevel.Medium; // eggs probably
 
         EntitySlot.Type slotType = BzCreatureEggsData.EggData.TryGetValue(info.ClassID, out var value)
-            ? (value.UseCreatureSpawnSlots ?  EntitySlot.Type.Creature : EntitySlot.Type.Small)
+            ? (value.UseCreatureSpawnSlots ? EntitySlot.Type.Creature : EntitySlot.Type.Small)
             : EntitySlot.Type.Creature;
         
         LootDistributionHandler.AddLootDistributionData(info, data, new WorldEntityInfo
