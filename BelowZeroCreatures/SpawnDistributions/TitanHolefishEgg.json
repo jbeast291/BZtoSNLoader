@@ -1,0 +1,14 @@
+[
+    {
+        // GrassyPlateaus_CaveFloor
+        "biome" : 315,
+        "count" : 1,
+        "probability" : 1
+    },
+    {
+        // SafeShallows_ShellTunnelHuge
+        "biome" : 109,
+        "count" : 1,
+        "probability" : 0.4
+    }
+]
