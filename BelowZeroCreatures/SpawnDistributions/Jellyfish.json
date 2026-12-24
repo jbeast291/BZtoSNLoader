@@ -6,10 +6,16 @@
         "probability" : 0.2
     },
     {
-        // GhostTree_Open_CreatureOnly
-        "biome" : 2109,
+        // GhostTree_Open_Big_CreatureOnly
+        "biome" : 2112,
         "count" : 1,
-        "probability" : 0.01
+        "probability" : 0.05
+    },
+    {
+        // GhostTree_Skeleton_Open_CreatureOnly
+        "biome" : 2111,
+        "count" : 1,
+        "probability" : 0.3
     },
     {
         // KooshZone_OpenDeep_CreatureOnly
