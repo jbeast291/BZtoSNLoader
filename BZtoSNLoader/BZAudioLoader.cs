@@ -22,7 +22,7 @@ public static class BZAudioLoader
     /// <summary>
     /// Holds a path to a FMOD audio file name. This is reefers to a fmod file compressed within a bank.
     /// A list of valid names is available here:
-    /// https://raw.githubusercontent.com/jbeast291/BZtoSNLoader/refs/heads/master/BZtoSNLoader/Resources/fmodFilePaths.json
+    /// https://raw.githubusercontent.com/jbeast291/BZtoSNLoader/refs/heads/master/Docs/BZFMODRawNameKeys.txt
     /// </summary>
     /// <param name="name">The name of the file, do not include any extensions</param>
     /// <example><c>vo_Log_Cine_MeetAl_P5_Component_03</c></example>
