@@ -105,49 +105,49 @@ internal static class ModData
     public static readonly Dictionary<string, CreatureDataEntry> CreatureData = new(StringComparer.OrdinalIgnoreCase)
     {
         // SMALL FISH
-        { "ArrowRay", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30) },
-        { "FeatherFish", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30) },
-        { "FeatherFishRed", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30) },
-        { "ArcticPeeper", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30) },
-        { "SpinnerFish", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30) },
-        { "Symbiote", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30) },
-        { "Triops", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30) },
-        { "SeaMonkeyBaby", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 100) },
-        { "DiscusFish", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 20) },
+        { "ArrowRay", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30, 315) },
+        { "FeatherFish", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30, 210) },
+        { "FeatherFishRed", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30, 245) },
+        { "ArcticPeeper", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30, 350) },
+        { "SpinnerFish", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30, 280) },
+        { "Symbiote", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30, 210) },
+        { "Triops", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 30, 350) },
+        { "SeaMonkeyBaby", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 100, 140) },
+        { "DiscusFish", new(BehaviourType.SmallFish, LargeWorldEntity.CellLevel.Near, 20, 280) },
         // MEDIUM FISH
-        { "Penguin", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 50) },
-        { "PenguinBaby", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 50) },
-        { "Pinnacarid", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Near, 100) },
-        { "ArcticRay", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 100) },
-        { "TrivalveBlue", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 500) },
-        { "TrivalveYellow", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 500) },
-        { "SeaMonkey", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 300) },
-        { "NootFish", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Near, 100) },
-        { "Brinewing", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Near, 100) },
-        { "LilyPaddler", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 100) },
+        { "Penguin", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 50, 560) },
+        { "PenguinBaby", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 50, 210) },
+        { "Pinnacarid", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Near, 100, 420) },
+        { "ArcticRay", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 100, 420) },
+        { "TrivalveBlue", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 500, -1) },
+        { "TrivalveYellow", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 500, -1) },
+        { "SeaMonkey", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 300, 560) },
+        { "NootFish", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Near, 100, 315) },
+        { "Brinewing", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Near, 100, 280) },
+        { "LilyPaddler", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 100, 560) },
         // CRABS
-        { "RockPuncher", new(BehaviourType.Crab, LargeWorldEntity.CellLevel.Near, 200) },
+        { "RockPuncher", new(BehaviourType.Crab, LargeWorldEntity.CellLevel.Near, 200, 700) },
         // SHARKS
-        { "BruteShark", new(BehaviourType.Shark, LargeWorldEntity.CellLevel.Medium, 200) },
-        { "SquidShark", new(BehaviourType.Shark, LargeWorldEntity.CellLevel.Medium, 1000) },
-        { "SquidShark_LilyPads", new(BehaviourType.Shark, LargeWorldEntity.CellLevel.Medium, 1000) },
-        { "Cryptosuchus", new(BehaviourType.Shark, LargeWorldEntity.CellLevel.Medium, 200) },
-        { "SnowStalker", new(BehaviourType.Shark, LargeWorldEntity.CellLevel.Medium, 200) },
-        { "SnowStalkerBaby", new(BehaviourType.Shark, LargeWorldEntity.CellLevel.Medium, 200) },
+        { "BruteShark", new(BehaviourType.Shark, LargeWorldEntity.CellLevel.Medium, 200, 630) },
+        { "SquidShark", new(BehaviourType.Shark, LargeWorldEntity.CellLevel.Medium, 1000, 700) },
+        { "SquidShark_LilyPads", new(BehaviourType.Shark, LargeWorldEntity.CellLevel.Medium, 1000, 700) },
+        { "Cryptosuchus", new(BehaviourType.Shark, LargeWorldEntity.CellLevel.Medium, 200, 700) },
+        { "SnowStalker", new(BehaviourType.Shark, LargeWorldEntity.CellLevel.Medium, 200, -1) },
+        { "SnowStalkerBaby", new(BehaviourType.Shark, LargeWorldEntity.CellLevel.Medium, 200, -1) },
         // WHALES
-        { "GlowWhale", new(BehaviourType.Whale, LargeWorldEntity.CellLevel.Far, 10000) },
-        { "TitanHolefish", new(BehaviourType.Whale, LargeWorldEntity.CellLevel.Medium, 2000) },
-        { "Jellyfish", new(BehaviourType.Whale, LargeWorldEntity.CellLevel.Medium, 200) },
+        { "GlowWhale", new(BehaviourType.Whale, LargeWorldEntity.CellLevel.Far, 10000, 840) },
+        { "TitanHolefish", new(BehaviourType.Whale, LargeWorldEntity.CellLevel.Medium, 2000, 770) },
+        { "Jellyfish", new(BehaviourType.Whale, LargeWorldEntity.CellLevel.Medium, 200, 630) },
         // TRUE LEVIATHANS
-        { "Chelicerate", new(BehaviourType.Leviathan, LargeWorldEntity.CellLevel.VeryFar, 5000) },
-        { "ShadowLeviathan", new(BehaviourType.Leviathan, LargeWorldEntity.CellLevel.VeryFar, 5000) },
+        { "Chelicerate", new(BehaviourType.Leviathan, LargeWorldEntity.CellLevel.VeryFar, 5000, -1) },
+        { "ShadowLeviathan", new(BehaviourType.Leviathan, LargeWorldEntity.CellLevel.VeryFar, 5000, -1) },
         // SCHOOLS
-        { "ArrowRay_School", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 100) },
-        { "FeatherFishRed_School", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 100) },
-        { "FeatherFish_School", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 100) },
+        { "ArrowRay_School", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 100, -1) },
+        { "FeatherFishRed_School", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 100, -1) },
+        { "FeatherFish_School", new(BehaviourType.MediumFish, LargeWorldEntity.CellLevel.Medium, 100, -1) },
         // FAKE LEVIATHANS (health doesn't apply)
-        { "SmallVentGarden", new(BehaviourType.Leviathan, LargeWorldEntity.CellLevel.VeryFar, float.MaxValue) },
-        { "LargeVentGarden", new(BehaviourType.Leviathan, LargeWorldEntity.CellLevel.VeryFar, float.MaxValue) }
+        { "SmallVentGarden", new(BehaviourType.Leviathan, LargeWorldEntity.CellLevel.VeryFar, float.MaxValue, -1) },
+        { "LargeVentGarden", new(BehaviourType.Leviathan, LargeWorldEntity.CellLevel.VeryFar, float.MaxValue, -1) }
     };
 
     public class CreatureDataEntry
@@ -155,15 +155,18 @@ internal static class ModData
         public BehaviourType BehaviourType { get; }
         public LargeWorldEntity.CellLevel CellLevel { get; }
         public float MaxHealth { get; }
+        public float BioreactorCharge { get; }
 
         public CreatureDataEntry(
             BehaviourType behaviourType,
             LargeWorldEntity.CellLevel cellLevel,
-            float maxHealth)
+            float maxHealth,
+            float bioreactorCharge)
         {
             BehaviourType = behaviourType;
             CellLevel = cellLevel;
             MaxHealth = maxHealth;
+            BioreactorCharge = bioreactorCharge;
         }
     }
 }

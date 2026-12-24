@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using BelowZeroCreatures.CreatureEggs;
 using BelowZeroCreatures.CreatureModifiers.System;
 using BZtoSNLoader;
 using ComponentPortFramework;
@@ -32,7 +33,7 @@ public class BzCreaturePrefab
         nautilusPrefab.Register();
 
         var techType = Info.TechType;
-        BaseBioReactor.charge[techType] = 300;
+        
         if (ModData.HoldableCreatures.Contains(Info.ClassID))
         {
             GravSphereHandler.AddAffectedTechType(techType);
@@ -41,9 +42,15 @@ public class BzCreaturePrefab
         CraftDataHandler.SetPickupSound(techType, "event:/loot/pickup_fish");
 
         if (ModData.CreatureData.TryGetValue(techType.ToString(), out var data))
+        {
             CreatureData.behaviourTypeList[techType] = data.BehaviourType;
+            if (data.BioreactorCharge > 0)
+                BaseBioReactor.charge[techType] = data.BioreactorCharge;
+        }
         else
+        {
             Plugin.Logger.LogWarning("Did not find BehaviourType for creature: " + techType);
+        }
 
         if (!ModData.HoldableCreatures.Contains(Info.ClassID))
         {
@@ -177,36 +184,60 @@ public class BzCreaturePrefab
     private void RegisterWaterParkData()
     {
         WaterParkData = ScriptableObject.CreateInstance<WaterParkCreatureData>();
-        WaterParkData.daysToGrow = 2;
-        WaterParkData.eggOrChildPrefab = new CustomGameObjectReference(Info.ClassID);
-        bool isChild = false;
-        if (Info.ClassID == "SeaMonkeyBaby")
+        WaterParkData.daysToGrow = 1;
+
+        if (!BzCreatureEggsData.TryGetEggDataForCreature(Info.ClassID, out var eggClassId,
+                out BzCreatureEggData eggData, out bool amAdultVariant))
         {
-            WaterParkData.adultPrefab = new CustomGameObjectReference("SeaMonkey");
-            isChild = true;
-            WaterParkData.initialSize = 1;
-        }
-        else if (Info.ClassID == "PenguinBaby")
-        {
-            WaterParkData.adultPrefab = new CustomGameObjectReference("Penguin");
-            isChild = true;
-            WaterParkData.initialSize = 0.5f;
-        }
-        else if (Info.ClassID == "SeaMonkey")
-        {
-            WaterParkData.eggOrChildPrefab = new CustomGameObjectReference("SeaMonkeyBaby");
-        }
-        else if (Info.ClassID == "Penguin")
-        {
-            WaterParkData.eggOrChildPrefab = new CustomGameObjectReference("PenguinBaby");
+            // normal breedable creature without egg
+            WaterParkData.adultPrefab = null;
+            WaterParkData.eggOrChildPrefab = new CustomGameObjectReference(Info.ClassID);
+            WaterParkData.canBreed = true;
+            
+            WaterParkData.initialSize = 0.1f;
+            WaterParkData.maxSize = 0.6f;
+            WaterParkData.outsideSize = 1;
+            WaterParkData.daysToGrow = 1;
+            
+            WaterParkData.isPickupableOutside = true;
+
+            return;
         }
 
-        if (!isChild)
+        bool isChild;
+        if (!amAdultVariant) // means I am a normal hatched creature and there *may* be an adult variant of myself
         {
-            WaterParkData.initialSize = 0.35f;
+            if (!string.IsNullOrEmpty(eggData.AdultCreatureClassId)) // if there is an adult variant, which I am not
+            {
+                WaterParkData.adultPrefab = new CustomGameObjectReference(eggData.AdultCreatureClassId);
+                WaterParkData.eggOrChildPrefab = null;
+                isChild = true;
+            }
+            else // if this one is fully grown
+            {
+                WaterParkData.adultPrefab = null;
+                WaterParkData.eggOrChildPrefab = new CustomGameObjectReference(eggClassId);
+                isChild = false;
+            }
+            WaterParkData.initialSize = eggData.InitialSize;
+            WaterParkData.maxSize = eggData.MaxSize;
+            WaterParkData.outsideSize = eggData.OutsideSize;
         }
+        else
+        {
+            WaterParkData.adultPrefab = null;
+            WaterParkData.eggOrChildPrefab = new CustomGameObjectReference(eggClassId);
+            WaterParkData.initialSize = eggData.AdultWaterParkParameters.initial;
+            WaterParkData.maxSize = eggData.AdultWaterParkParameters.max;
+            WaterParkData.outsideSize = eggData.AdultWaterParkParameters.outside;
+            isChild = false;
+        }
+
+        WaterParkData.isPickupableOutside = !isChild;
+        
         WaterParkData.canBreed = !isChild;
         WaterParkData.isPickupableOutside = ModData.HoldableCreatures.Contains(Info.ClassID);
         WaterParkData.outsideSize = 1;
+        WaterParkData.daysToGrow = eggData.DaysToGrow;
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using BelowZeroCreatures.CreatureEggs;
 using LitJson;
 using Nautilus.Assets;
 using Nautilus.Handlers;
@@ -11,9 +12,11 @@ namespace BelowZeroCreatures;
 
 internal static class BzCreatureLootDistribution
 {
-    public static void LoadAllFromJson(IEnumerable<PrefabInfo> infos)
+    public static void LoadAllFromJson(IEnumerable<PrefabInfo> creatureInfos, IEnumerable<PrefabInfo> eggInfos)
     {
-        var prefabInfoMapping = MapPrefabInfos(infos);
+        List<PrefabInfo> allInfos = new(creatureInfos);
+        allInfos.AddRange(eggInfos);
+        var prefabInfoMapping = MapPrefabInfos(allInfos);
         
         var jsonFolder = Path.Combine(Path.GetDirectoryName(Plugin.Assembly.Location), "SpawnDistributions");
 
@@ -28,7 +31,7 @@ internal static class BzCreatureLootDistribution
             var fileName = Path.GetFileNameWithoutExtension(file);
             if (!prefabInfoMapping.TryGetValue(fileName, out var info))
             {
-                Plugin.Logger.LogWarning($"Unknown creature TechType or ClassID found in SpawnDistributions folder: '{fileName}'");
+                Plugin.Logger.LogWarning($"Unknown TechType or ClassID found in SpawnDistributions folder: '{fileName}'");
                 continue;
             }
             
@@ -44,20 +47,23 @@ internal static class BzCreatureLootDistribution
             Plugin.Logger.LogWarning("Registering creature spawns for TechType.None");
             return;
         }
+        
+        var cellLevel = ModData.CreatureData.TryGetValue(info.TechType.ToString(), out var creatureData)
+            ? creatureData.CellLevel
+            : LargeWorldEntity.CellLevel.Medium; // eggs probably
 
-        if (!ModData.CreatureData.TryGetValue(info.TechType.ToString(), out var creatureData))
-        {
-            Plugin.Logger.LogWarning("Could not find CellLevel for creature TechType: " + info.TechType);
-        }
+        EntitySlot.Type slotType = BzCreatureEggsData.EggData.TryGetValue(info.ClassID, out var value)
+            ? (value.UseCreatureSpawnSlots ?  EntitySlot.Type.Creature : EntitySlot.Type.Small)
+            : EntitySlot.Type.Creature;
         
         LootDistributionHandler.AddLootDistributionData(info, data, new WorldEntityInfo
         {
-            cellLevel = creatureData.CellLevel,
+            cellLevel = cellLevel,
             classId = info.ClassID,
             techType = info.TechType,
             localScale = Vector3.one,
             prefabZUp = false,
-            slotType = EntitySlot.Type.Creature
+            slotType = slotType
         });
     }
 

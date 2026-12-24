@@ -17,7 +17,9 @@ public static class ModLanguageData
         { "ArcticPeeper", "Leucistic peeper"},
         { "CookedArcticPeeper", "Cooked leucistic peeper"},
         { "CuredArcticPeeper", "Cured leucistic peeper"},
-        { "Ency_ArcticPeeper", "Leucistic Peeper"}
+        { "Ency_ArcticPeeper", "Leucistic Peeper"},
+        { "SeaMonkeyEggUndiscovered", "Creature egg"},
+        { "Tooltip_SeaMonkeyEggUndiscovered", "An unidentified egg."},
     };
     
     public static readonly Dictionary<string, PdaPhraseReplacement[]> PdaEntryModifications = new()

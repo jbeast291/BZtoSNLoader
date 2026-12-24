@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using BelowZeroCreatures.CreatureEggs;
 using BelowZeroCreatures.CreatureModifiers.System;
 using BelowZeroCreatures.StructureLoading;
 using BZtoSNLoader;
@@ -35,7 +36,7 @@ public static class BzCreatureRegistration
         // Register prefabs
         List<TechType> creatureTechTypes = new List<TechType>();
         HashSet<string> classIds = new HashSet<string>();
-        List<PrefabInfo> infos = new List<PrefabInfo>();
+        List<PrefabInfo> creatureInfos = new List<PrefabInfo>();
         foreach (var asset in AssetPathsWithComponentData)
         {
             var classId = GetBestClassId(asset.Key);
@@ -45,7 +46,7 @@ public static class BzCreatureRegistration
                 continue;
 
             var info = ModData.GetPrefabInfo(classId);
-            infos.Add(info);
+            creatureInfos.Add(info);
             new BzCreaturePrefab(info
                 .WithFolderPath("Below Zero Creatures"), new BZAssetLoader.AssetKey(asset.Key), asset.Value).Register();
 
@@ -59,7 +60,11 @@ public static class BzCreatureRegistration
         CreatureModifiersManager.CheckForInvalidModifiers(classIds);
         
         task.Status = "Food";
-        yield return BzFoodRegistration.RegisterFoods(infos, allModTechTypes);
+        yield return BzFoodRegistration.RegisterFoods(creatureInfos, allModTechTypes);
+
+        task.Status = "Eggs";
+        List<BzCreatureEggPrefab> eggPrefabs = new();
+        BzEggRegistration.RegisterAll(creatureInfos, allModTechTypes, eggPrefabs);
 
         task.Status = "Localization";
         RegisterLocalizationForCreatures(creatureTechTypes);
@@ -81,7 +86,7 @@ public static class BzCreatureRegistration
             StructureRegistrationUtils.GetStructuresFolderPath(Plugin.Assembly));
         
         // Register spawns
-        BzCreatureLootDistribution.LoadAllFromJson(infos);
+        BzCreatureLootDistribution.LoadAllFromJson(creatureInfos, eggPrefabs.Select(egg => egg.Info));
 
         task.Status = "Icons";
         
@@ -97,6 +102,8 @@ public static class BzCreatureRegistration
             if (sprite != null)
                 SpriteHandler.RegisterSprite(techType, sprite);
         }
+        
+        eggPrefabs.ForEach(egg => egg.SetUndiscoveredIconLate());
 
         task.Status = "Tech data";
         
@@ -145,6 +152,15 @@ public static class BzCreatureRegistration
         }
 
         techTypesToRequest.AddRange(ModLanguageData.MiscLocalizationToRequest);
+
+        foreach (var egg in BzCreatureEggsData.EggData)
+        {
+            techTypesToRequest.Add(egg.Key);
+            techTypesToRequest.Add($"Tooltip_{egg.Key}");
+            techTypesToRequest.Add($"{egg.Key}Undiscovered");
+            techTypesToRequest.Add($"Tooltip_{egg.Key}Undiscovered");
+        }
+        
         string[] allStringKeys = techTypesToRequest.ToArray();
 
         string[] allTranslations =  BZLocalizationLoader.GetLocalization(allStringKeys, true);
