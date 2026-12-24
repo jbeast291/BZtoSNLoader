@@ -1,0 +1,14 @@
+[
+    {
+        // CragField_Sand
+        "biome" : 2503,
+        "count" : 1,
+        "probability" : 0.05
+    },
+    {
+        // SparseReef_DeepCoral
+        "biome" : 1021,
+        "count" : 1,
+        "probability" : 0.3
+    }
+]
