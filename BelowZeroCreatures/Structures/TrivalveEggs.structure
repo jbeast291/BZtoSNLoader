@@ -1,0 +1,230 @@
+{
+  "Entities": [
+    {
+      "classId": "TrivalveBlue",
+      "id": "1ffffcd7-2ef6-4bbc-ae31-94e9aa465278",
+      "position": {
+        "x": -455.991425,
+        "y": -324.31546,
+        "z": -853.7029
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "cellLevel": 1,
+      "priority": 0
+    },
+    {
+      "classId": "TrivalveYellow",
+      "id": "60664f5a-d264-41a2-a48a-69a4509e6b40",
+      "position": {
+        "x": -294.292542,
+        "y": -340.74176,
+        "z": -1086.8606
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "cellLevel": 1,
+      "priority": 0
+    },
+    {
+      "classId": "TrivalveBlue",
+      "id": "7d1fff22-ab67-4823-9665-5a33545b66f2",
+      "position": {
+        "x": -585.0274,
+        "y": -275.245453,
+        "z": -957.8543
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "cellLevel": 1,
+      "priority": 0
+    },
+    {
+      "classId": "TrivalveYellow",
+      "id": "2a4e9349-65a5-4c86-9624-1536017b91a5",
+      "position": {
+        "x": -1024.852,
+        "y": -279.8001,
+        "z": -1060.6936
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "cellLevel": 1,
+      "priority": 0
+    },
+    {
+      "classId": "TrivalveBlue",
+      "id": "292474aa-e677-4920-9354-dbfd9833ee2a",
+      "position": {
+        "x": -1268.2572,
+        "y": -323.5116,
+        "z": -946.8774
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "cellLevel": 1,
+      "priority": 0
+    },
+    {
+      "classId": "TrivalveBlueEgg",
+      "id": "d9fca44e-cbee-4feb-b1c7-1850cf899ef8",
+      "position": {
+        "x": -454.169983,
+        "y": -328.771759,
+        "z": -855.5408
+      },
+      "rotation": {
+        "x": 0.06847238,
+        "y": 0.0,
+        "z": 0.03772311,
+        "w": 0.9969396
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "cellLevel": 1,
+      "priority": 0
+    },
+    {
+      "classId": "TrivalveYellowEgg",
+      "id": "b06dfd93-ff3b-446c-b2cd-49a3efcb9585",
+      "position": {
+        "x": -293.447357,
+        "y": -346.8677,
+        "z": -1088.14563
+      },
+      "rotation": {
+        "x": 0.143711224,
+        "y": 0.0,
+        "z": 0.162531957,
+        "w": 0.976181567
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "cellLevel": 1,
+      "priority": 0
+    },
+    {
+      "classId": "TrivalveBlueEgg",
+      "id": "a53bdad0-629e-4bf9-8f64-d6bf90cb7c97",
+      "position": {
+        "x": -603.429565,
+        "y": -280.94693,
+        "z": -992.42804
+      },
+      "rotation": {
+        "x": -0.1299827,
+        "y": -0.0025151954,
+        "z": -0.0191824175,
+        "w": 0.9913275
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "cellLevel": 1,
+      "priority": 0
+    },
+    {
+      "classId": "TrivalveYellowEgg",
+      "id": "6fb8c47f-49f8-4a38-bfc9-7e15e8a1e251",
+      "position": {
+        "x": -1020.83136,
+        "y": -286.591278,
+        "z": -1054.034
+      },
+      "rotation": {
+        "x": -0.0202664547,
+        "y": 0.0,
+        "z": -0.0120612839,
+        "w": 0.9997219
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "cellLevel": 1,
+      "priority": 0
+    },
+    {
+      "classId": "TrivalveBlueEgg",
+      "id": "3341e8b9-ff6f-4340-8d8d-70ebcfa4369a",
+      "position": {
+        "x": -1265.56665,
+        "y": -327.124939,
+        "z": -944.3443
+      },
+      "rotation": {
+        "x": 0.06491228,
+        "y": 0.8348785,
+        "z": -0.03987596,
+        "w": 0.5451369
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "cellLevel": 1,
+      "priority": 0
+    }
+  ],
+  "Metadata": {
+    "gridSnappingDistance": "1.0",
+    "gridRotationSnapping": "45.0",
+    "gridCenter": "{\"x\":0.0,\"y\":0.0,\"z\":0.0}",
+    "gridRotation": "{\"x\":0.0,\"y\":0.0,\"z\":0.0}"
+  }
+}
