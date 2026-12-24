@@ -43,7 +43,7 @@ internal sealed class Plugin : BaseUnityPlugin
         {
             if (!resourceName.EndsWith(".dll")) continue;
             using Stream stream = Assembly.GetManifestResourceStream(resourceName);
-            using BinaryReader br = new(stream);
+            using BinaryReader br = new(stream!);
             byte[] bytes = br.ReadBytes((int)stream.Length);
             Assembly.Load(bytes);
             Logger.LogInfo("Loaded Resource Assembly: " + resourceName);
@@ -63,7 +63,7 @@ internal sealed class Plugin : BaseUnityPlugin
     {
         using Stream stream = Assembly.GetManifestResourceStream($"BZtoSNLoader.Resources.{assetName}");
         if (stream == null) throw new FileNotFoundException($"Embedded resource '{assetName}' not found!");
-        using XzDecompressStream xzStream = new XzDecompressStream(stream);
+        using XzDecompressStream xzStream = new(stream);
         MemoryStream bufferStream = new();
         xzStream.CopyTo(bufferStream);
         bufferStream.Position = 0;

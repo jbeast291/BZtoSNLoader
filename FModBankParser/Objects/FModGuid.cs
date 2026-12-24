@@ -84,7 +84,7 @@ public readonly struct FModGuid
         if (string.IsNullOrWhiteSpace(text))
             return false;
 
-        text = text.Trim();
+        text = text!.Trim();
 
         if (text.Length >= 2 && text[0] == '{' && text[^1] == '}')
             text = text[1..^1];

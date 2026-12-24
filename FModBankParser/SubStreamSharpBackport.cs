@@ -236,7 +236,7 @@ namespace SubstreamSharp
 			}
 		}
 
-		private readonly Stream stream = null;
+		private readonly Stream stream;
 
 		private readonly long offset = 0L;
 		private readonly long length = 0L;

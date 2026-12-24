@@ -26,7 +26,7 @@ namespace FModBankParser
     {
         extension<T>(Stack<T> stack)
         {
-            public bool TryPeek(out T value)
+            public bool TryPeek(out T? value)
             {
                 if (stack.Count > 0)
                 {
