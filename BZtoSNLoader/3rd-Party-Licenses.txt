@@ -4,12 +4,14 @@ This library includes material developed by the following third-party libraries:
 - Fmod5Sharp (https://github.com/SamboyCoding/Fmod5Sharp/blob/master/LICENSE) - Copyright (c) 2021 Sam Byass. Licensed under the MIT License.
 - SubstreamSharp (https://github.com/connorhaigh/SubstreamSharp/blob/master/Licence.txt) - Copyright (c) 2021 Connor Haigh. Licensed under the MIT License.
 - FModBankParser (https://github.com/Masusder/FModBankParser) - Licensed under the Apache-2.0 License.
+- Lzma.Net (https://github.com/zcsizmadia/Lzma.Net?tab=0BSD-1-ov-file) - Copyright (c) 2026 Zoltan Csizmadia. Licensed under the BSD Zero Clause License
 
 ---------------------------------------------------------------------------
 
 LICENSE TEXTS
 1. MIT License
 2. Apache-2.0 License
+3. BSD Zero Clause License
 
 ---------------------------------------------------------------------------
 
@@ -236,5 +238,20 @@ Apache License
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+---------------------------------------------------------------------------
+
+BSD Zero Clause License
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
 
 ---------------------------------------------------------------------------
