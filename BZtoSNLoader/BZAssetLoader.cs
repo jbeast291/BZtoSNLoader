@@ -16,6 +16,7 @@ public static class BZAssetLoader {
     /// <summary>
     /// Holds a path to an Addressable asset. You can find a list of valid paths here:
     /// https://raw.githubusercontent.com/jbeast291/BZtoSNLoader/refs/heads/master/Docs/BZAddressableKeys.txt
+    /// <br/> or run the command <c>BZtoSNLoaderGenerateCaches</c> in game to generate this file in the plugin folder
     /// </summary>
     /// <param name="Path">The full path including the file extension.</param>
     /// <example><c>WorldEntities/Alterra/AbandonedBases/AlterraBase2/Alterra_Base_2.prefab</c></example>
@@ -28,10 +29,9 @@ public static class BZAssetLoader {
     /// This method handles automatic loading of dependencies. However, it does not handle the unloading of assets when they become unused.
     /// </remarks>
     /// <param name="asset">The path of the addressable asset.</param>
-    /// <param name="result">The interface used to output the result. See <seealso cref="TaskResult{T}"/>.</param>
+    /// <param name="result">The interface used to output the result. See <see cref="TaskResult{T}"/>.</param>
     /// <typeparam name="T">The type of asset to load. Many Unity types are supported such as <c>GameObject</c>,
     /// <c>Sprite</c>, <c>Texture2D</c>, etc.</typeparam>
-    /// <returns></returns>
     /// <exception cref="Exception">This method throws an exception if 1) the Below Zero installation was not found or 2)
     /// the asset does not exist in any bundle.</exception>
     /// <example>The following example code loads the Arctic Peeper prefab and stores the result in the variable named 'prefab'. It must be executed in a coroutine.<code>
@@ -64,8 +64,24 @@ public static class BZAssetLoader {
         result.Set((T)bundle.LoadAsset(allAssetsInBundle[index]));
     }
 
+    /// <summary>
+    /// Holds a path to an Addressable asset. A list of valid paths can be found here:
+    /// https://raw.githubusercontent.com/jbeast291/BZtoSNLoader/refs/heads/master/Docs/BZRawAssetKeys.txt
+    /// <br/> or run the command <c>BZtoSNLoaderGenerateCaches</c> in game to generate this file in the plugin folder
+    /// </summary>
+    /// <param name="Key">The full raw asset path. Should contain 3 sections delimited by <c>::</c></param>
+    /// <example><c>airbladder::Texture2D::air_bladder_spec</c></example>
     public readonly record struct RawAssetKey(string Key);
 
+    /// <summary>
+    /// Asynchronously loads the given asset by its raw key and outputs the loaded asset to the given <paramref name="result"/> object.
+    /// This is different from addressable loading as only <see cref="Texture2D"/>, <see cref="Sprite"/>, and <see cref="Mesh"/> can be loaded.
+    /// </summary>
+    /// <param name="rawAsset">The key of the raw asset.</param>
+    /// <param name="result">The interface used to output the result. See <see cref="TaskResult{T}"/>.</param>
+    /// <typeparam name="T">The type of asset to load. The type must match with the type of the requested asset key</typeparam>
+    /// <exception cref="Exception">This method throws an exception if 1) the Below Zero installation was not found, 2)
+    /// the asset does not exist in any bundle or 3) the requested asset key is not the same type as the parameter.</exception>
     public static IEnumerator LoadRawAssetAsync<T>(RawAssetKey rawAsset, IOut<T> result) where T : UnityEngine.Object {
         BZGameData.ThrowIfNotFound();
 
