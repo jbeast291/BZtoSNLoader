@@ -5,7 +5,6 @@
             <InputAssemblies Include="$(OutputPath)\$(AssemblyName).dll" />
             <InputAssemblies Include="@(ReferencePath)" Condition="'%(Filename)' == 'AssetsTools.NET'"/>
             <InputAssemblies Include="@(ReferencePath)" Condition="'%(Filename)' == 'LzmaNet'"/>
-            <InputAssemblies Include="@(ReferencePath)" Condition="'%(Filename)' == 'Microsoft.Bcl.AsyncInterfaces'"/>
             <InputAssemblies Include="$(OutputPath)\Fmod5Sharp.dll"/>
             <InputAssemblies Include="$(OutputPath)\FModBankParser.dll"/>
             <InputAssemblies Include="$(OutputPath)\OggVorbisEncoder.dll"/>
