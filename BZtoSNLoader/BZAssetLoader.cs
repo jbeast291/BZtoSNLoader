@@ -82,7 +82,6 @@ public static class BZAssetLoader {
         }
         string typedAssetName = $"{rawAssetParts[1]}::{rawAssetParts[2]}";
         string[] allAssetsInBundle = bundle.GetAllAssetNames();
-        Plugin.Logger.LogError($"in bundle: {allAssetsInBundle.Join()}");
         for (int i = 0; i < allAssetsInBundle.Length; i++) {
             if (allAssetsInBundle[i] != typedAssetName) continue;
             index = i;
