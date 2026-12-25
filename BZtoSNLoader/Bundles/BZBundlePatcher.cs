@@ -65,7 +65,7 @@ internal static class BZBundlePatcher
 
             bundleInst.file.BlockAndDirInfo.DirectoryInfos[i].Name = newCabID + extension;
 
-            if (extension.EndsWith(".resS")) continue;
+            if (extension.EndsWith(".resS") || extension.EndsWith(".sharedAssets")) continue;
 
             AssetsFileInstance assetFileInst = manager.LoadAssetsFileFromBundle(bundleInst, newCabID + extension);
             StripFileMonoBehaviors(assetFileInst);
@@ -160,11 +160,9 @@ internal static class BZBundlePatcher
     {
         AssetTypeValueField containerArray = rootField["m_Container.Array"];
 
-        HashSet<long> existingPathIds = new();
         HashSet<string> existingKeys = new();
         foreach (AssetTypeValueField field in containerArray.Children)
         {
-            existingPathIds.Add(field["second.asset.m_PathID"].AsLong);
             existingKeys.Add(field["first"].AsString);
         }
 
@@ -175,7 +173,6 @@ internal static class BZBundlePatcher
 
         foreach (AssetFileInfo info in afileInst.file.AssetInfos)
         {
-            if (existingPathIds.Contains(info.PathId)) continue;
             // This is not an exhaustive list, but it seems reasonable to make these accessible directly
             if ((AssetClassID) info.TypeId is not (
                 AssetClassID.Texture2D or
@@ -193,14 +190,13 @@ internal static class BZBundlePatcher
             pair["second.asset.m_PathID"].AsLong = info.PathId;
 
             containerArray.Children.Add(pair);
-            existingPathIds.Add(info.PathId);
         }
 
         string GetNewPatchedAssetKey(AssetFileInfo info)
         {
             AssetTypeValueField baseField = manager.GetBaseField(afileInst, info);
             AssetTypeValueField nameField = baseField["m_Name"];
-            string key = $"{(AssetClassID)info.TypeId}-{nameField.AsString}";
+            string key = $"{(AssetClassID)info.TypeId}::{nameField.AsString}";
             if (!existingKeys.Add(key)) {
                 key = $"{key}_{info.PathId}";
             }

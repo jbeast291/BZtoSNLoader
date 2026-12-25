@@ -5524,17 +5524,6 @@ Assets/Prefabs/VirtualEntity.prefab
 Assets/RocketIcons/ElevatorArrows.psd
 Assets/RocketIcons/ElevatorIcon.psd
 Assets/RocketIcons/ElevatorTowerIcon.psd
-Assets/Scenes/Cleaner.unity
-Assets/Scenes/EmptyScene.unity
-Assets/Scenes/EndCredits.unity
-Assets/Scenes/EndCreditsSceneCleaner.unity
-Assets/Scenes/Essentials.unity
-Assets/Scenes/GateBase_EndGame.unity
-Assets/Scenes/IceCliffs.unity
-Assets/Scenes/Main.unity
-Assets/Scenes/MenuEnvironment.unity
-Assets/Scenes/StartScreen.unity
-Assets/Scenes/XMenu.unity
 Assets/ScriptableObjects/LiveMixin/ArcticBrinicle_LiveMixinData.asset
 Assets/ScriptableObjects/LiveMixin/BrainCoral_LiveMixinData.asset
 Assets/ScriptableObjects/LiveMixin/Bubble_LiveMixinData.asset

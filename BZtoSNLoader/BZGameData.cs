@@ -49,9 +49,12 @@ internal static class BZGameData
 
     internal static int AddressableKeyCount()
         => bundleDependencyData.addressableKeyToBundle.Keys.Count;
-
     internal static IEnumerable<string> IterateAddressableKeys() 
         => bundleDependencyData.addressableKeyToBundle.Keys.AsEnumerable();
+    internal static int RawAssetKeyCount()
+        => bundleDependencyData.rawAssetKeyToBundle.Keys.Count;
+    internal static IEnumerable<string> IterateRawAssetKeys() 
+        => bundleDependencyData.rawAssetKeyToBundle.Keys.AsEnumerable();
 
     internal static void ThrowIfNotFound() {
         if (!BelowZeroFound) {

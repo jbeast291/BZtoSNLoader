@@ -76,7 +76,7 @@ internal static class BundleDependencyExporter
                     ? "." + name[1]
                     : string.Empty;
 
-                if (extension.EndsWith(".resS")) continue;
+                if (extension.EndsWith(".resS") || extension.EndsWith(".sharedAssets")) continue;
 
                 CABToBundle.Add(CAB, bundleFileInfo.Name);
 
@@ -103,7 +103,7 @@ internal static class BundleDependencyExporter
                 string bundleNamePrefix = bundleFileInfo.Name.Split('.')[0];
                 foreach (string rawKey in assetKeys)
                 {
-                    format.rawAssetKeyToBundle.Add($"{bundleNamePrefix}-{rawKey}", bundleFileInfo.Name);
+                    format.rawAssetKeyToBundle.Add($"{bundleNamePrefix}::{rawKey}", bundleFileInfo.Name);
                 }
             }
         }
@@ -168,7 +168,7 @@ internal static class BundleDependencyExporter
             }
             AssetTypeValueField baseField = manager.GetBaseField(aFileInst, info);
             AssetTypeValueField nameField = baseField["m_Name"];
-            string key = $"{(AssetClassID)info.TypeId}-{nameField.AsString}";
+            string key = $"{(AssetClassID)info.TypeId}::{nameField.AsString}";
             if (!existingKeys.Add(key))
             {
                 existingKeys.Add($"{key}_{info.PathId}");

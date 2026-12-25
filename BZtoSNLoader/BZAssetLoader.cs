@@ -76,15 +76,15 @@ public static class BZAssetLoader {
         AssetBundle bundle = bundleRequest.Get();
 
         int index = -1;
-        string[] rawAssetParts = rawAsset.Key.Split('-');
+        string[] rawAssetParts = rawAsset.Key.Split(["::"], StringSplitOptions.None);
         if (rawAssetParts[1] != typeof(T).Name) {
             throw new Exception($"Desired type({typeof(T).Name}) does not match the given RawAsset key type ({rawAssetParts[1]})");
         }
-        string typedAssetName = $"{rawAssetParts[1]}-{rawAssetParts[2]}";
+        string typedAssetName = $"{rawAssetParts[1]}::{rawAssetParts[2]}";
         string[] allAssetsInBundle = bundle.GetAllAssetNames();
         Plugin.Logger.LogError($"in bundle: {allAssetsInBundle.Join()}");
         for (int i = 0; i < allAssetsInBundle.Length; i++) {
-            if (Path.GetFileName(allAssetsInBundle[i]) != typedAssetName) continue;
+            if (allAssetsInBundle[i] != typedAssetName) continue;
             index = i;
             break;
         }
