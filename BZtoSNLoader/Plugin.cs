@@ -26,7 +26,6 @@ internal sealed class Plugin : BaseUnityPlugin
         Logger = base.Logger;
         Config = base.Config;
         LoadAllEmbeddedDlls();
-        Assembly.GetTypes();
         BZGameData.InitDependencyData();
         BZLocalizationLoader.Register();
         Harmony.CreateAndPatchAll(Assembly, MyPluginInfo.PLUGIN_GUID);
