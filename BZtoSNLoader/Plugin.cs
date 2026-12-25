@@ -36,34 +36,6 @@ internal sealed class Plugin : BaseUnityPlugin
 
         BZAudioLoader.Register();
         Logger.LogInfo("Finished Loading!");
-        AppDomain.CurrentDomain.AssemblyLoad += ScanAllAssemblies;
-        ScanAllAssemblies(null, null);
-    }
-    
-    private void ScanAllAssemblies(object sender, AssemblyLoadEventArgs args)
-    {
-        var assemblies = args?.LoadedAssembly != null
-            ? new[] { args.LoadedAssembly }
-            : AppDomain.CurrentDomain.GetAssemblies();
-
-        foreach (var assembly in assemblies.Where(a => a != null))
-        {
-            try
-            {
-                Logger.LogInfo($"[OK] {assembly.GetName().Name}: {assembly.GetTypes().Length} types");
-            }
-            catch (ReflectionTypeLoadException ex)
-            {
-                var loadedCount = ex.Types?.Count(t => t != null) ?? 0;
-                Logger.LogWarning($"[PARTIAL] {assembly.GetName().Name}: {loadedCount} types loaded");
-
-                if (ex.LoaderExceptions == null) continue;
-                foreach (var loaderEx in ex.LoaderExceptions.Where(e => e != null))
-                {
-                    Logger.LogError($"  LoaderException: {loaderEx.GetType().Name}: {loaderEx.Message}");
-                }
-            }
-        }
     }
 
     private static void LoadAllEmbeddedDlls()
