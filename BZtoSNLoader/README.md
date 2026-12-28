@@ -35,9 +35,23 @@ private static IEnumerator SpawnAsync()
 
 ## License
 
-License: MIT (see LICENSE.md)
+Copyright © 2026 Jbeast291 & Kallie23
+
+This program is free software: you can redistribute it and/or modify it under the terms of version
+3 of the GNU Affero General Public License as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License along with this program.
+If not, see <https://www.gnu.org/licenses>.
+
+Additional permission under GNU AGPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining it with Subnautica (or a
+modified version of that program), containing parts covered by the terms of its license, the
+licensors of this Program grant you additional permission to convey the resulting work.
 
 > [!NOTE]  
 > This library does not redistribute Subnautica: Below Zero's assets. It loads the requested assets directly from Below Zero's files, meaning you Must own a copy of BZ to use this mod (and any that depend on it). Unknown Worlds has given permission to load assets from one game to another under the condition that no assets are redistributed. This project is not affiliated with Unknown Worlds.
-
-Copyright (c) 2026 Jbeast291 & Kallie23
